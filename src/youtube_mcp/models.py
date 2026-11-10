@@ -35,3 +35,21 @@ def video_id(value: str) -> str:
     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", candidate):
         raise ValueError("Invalid video ID")
     return candidate
+
+
+def channel_ref(value: str) -> tuple[str, str]:
+    if value.startswith("https://"):
+        url = urlparse(value)
+        if (
+            url.username
+            or url.password
+            or url.port not in (None, 443)
+            or url.hostname not in {"youtube.com", "www.youtube.com"}
+        ):
+            raise ValueError("Invalid channel host")
+        value = url.path.removeprefix("/channel/").strip("/")
+    if re.fullmatch(r"UC[A-Za-z0-9_-]{22}", value):
+        return "id", value
+    if re.fullmatch(r"@[A-Za-z0-9_.-]{3,30}", value):
+        return "forHandle", value
+    raise ValueError("Expected channel ID, @handle, or canonical channel URL")
