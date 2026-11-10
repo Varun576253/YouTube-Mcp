@@ -46,3 +46,64 @@ class Provider(Protocol):
     def library(self, source: str, playlist_id: str | None = None) -> list[Video]: ...
     def create(self, title: str) -> str: ...
     def insert(self, playlist: str, video: str) -> None: ...
+
+
+class FakeProvider:
+    live = False
+    account = "synthetic-account"
+    meter = staticmethod(lambda bucket, cost: None)
+
+    def __init__(self):
+        self.calls = []
+        self.coverage = ContextVar("fixture_coverage", default=None)
+        self.created = {}
+        self.data = [
+            Video(
+                id=f"demo{i:07d}",
+                title=title,
+                description="Synthetic academic fixture",
+                channel_id="UC" + str(i % 3) * 22,
+                channel_title=f"Demo channel {i % 3}",
+                category="27" if i % 2 else "28",
+                duration_seconds=length,
+                language=lang,
+                tags=tags,
+                published_at=datetime(2026, 1 + i % 6, 1, tzinfo=UTC),
+                added_at=datetime(2026, 6 + i % 4, 1, tzinfo=UTC),
+            )
+            for i, (title, length, lang, tags) in enumerate(
+                [
+                    ("Python functions tutorial", 300, "en", ["python", "coding"]),
+                    ("Python data structures", 600, "en", ["python", "coding"]),
+                    ("Software testing basics", 450, "en", ["testing"]),
+                    ("Python testing tutorial", 240, "en", ["python", "testing"]),
+                    ("Music theory", 900, "en", ["music"]),
+                    ("Python advanced", 1200, None, []),
+                    ("Python Hindi lesson", 350, "hi", ["python"]),
+                    ("API design and testing", 400, "en", ["api", "testing"]),
+                ]
+            )
+        ]
+
+    def videos(self, identifiers):
+        self.meter("general_units", 1)
+        self.calls.append("videos")
+        return [v for v in self.data if v.id in identifiers]
+
+    def search(self, query):
+        self.meter("search_calls", 2)
+        self.meter("general_units", 2)
+        self.calls.append("search")
+        self.coverage.set(
+            {
+                **(self.coverage.get() or {}),
+                "search": {
+                    "pages": 2,
+                    "items": len(self.data),
+                    "truncated": False,
+                    "excluded_records": 0,
+                    "basis": "synthetic fixture",
+                },
+            }
+        )
+        return list(self.data)
