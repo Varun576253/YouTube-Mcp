@@ -9,6 +9,16 @@ from urllib.parse import parse_qs, urlparse
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 
+class Constraints(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    topic: str = Field(default="", max_length=200)
+    seed_reference: str | None = Field(default=None, max_length=1000)
+    total_seconds: int = Field(gt=0, le=86400, strict=True)
+    max_video_seconds: int = Field(gt=0, le=86400, strict=True)
+    language: str | None = Field(default=None, pattern=r"^[a-z]{2,3}$")
+    max_items: int = Field(default=20, ge=1, le=20, strict=True)
+    min_total_seconds: int = Field(default=0, ge=0, le=86400, strict=True)
+
 def video_id(value: str) -> str:
     if re.fullmatch(r"[A-Za-z0-9_-]{11}", value):
         return value
