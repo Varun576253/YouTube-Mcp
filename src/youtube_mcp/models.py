@@ -9,6 +9,25 @@ from urllib.parse import parse_qs, urlparse
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 
+class Video(BaseModel):
+    id: str
+    title: str
+    description: str = ""
+    channel_id: str
+    channel_title: str
+    category: str = "unknown"
+    duration_seconds: int | None = Field(default=None, gt=0)
+    language: str | None = None
+    tags: list[str] = Field(default_factory=list)
+    published_at: datetime | None = None
+    added_at: datetime | None = None
+    live_status: str = "none"
+
+    @computed_field
+    @property
+    def url(self) -> str:
+        return "https://www.youtube.com/watch?v=" + self.id
+
 class Constraints(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     topic: str = Field(default="", max_length=200)
