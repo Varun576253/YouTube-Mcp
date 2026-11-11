@@ -150,3 +150,15 @@ class FakeProvider:
             }
         )
         return rows
+
+    def create(self, title):
+        self.meter("general_units", 50)
+        self.calls.append("create")
+        identifier = "PLsynthetic" + str(len(self.created) + 1).zfill(4)
+        self.created[identifier] = []
+        return identifier
+
+    def insert(self, playlist, video):
+        self.meter("general_units", 50)
+        self.calls.append("insert")
+        self.created[playlist].extend(v for v in self.data if v.id == video)
