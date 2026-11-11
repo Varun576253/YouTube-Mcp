@@ -38,6 +38,15 @@ class Constraints(BaseModel):
     max_items: int = Field(default=20, ge=1, le=20, strict=True)
     min_total_seconds: int = Field(default=0, ge=0, le=86400, strict=True)
 
+    @model_validator(mode="after")
+    def require_topic_or_seed(self):
+        if not self.topic and not self.seed_reference:
+            raise ValueError("Provide a topic or seed_reference")
+        if self.seed_reference:
+            video_id(self.seed_reference)
+        return self
+
+
 def video_id(value: str) -> str:
     if re.fullmatch(r"[A-Za-z0-9_-]{11}", value):
         return value
