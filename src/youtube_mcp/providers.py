@@ -107,3 +107,46 @@ class FakeProvider:
             }
         )
         return list(self.data)
+
+    def channel(self, kind, reference):
+        self.meter("general_units", 1)
+        self.calls.append("channel")
+        if (kind == "forHandle" and reference != "@demo") or (
+            kind == "id" and reference not in {v.channel_id for v in self.data}
+        ):
+            raise ProviderError("Channel unavailable", "NOT_FOUND_OR_INACCESSIBLE")
+        identifier = reference if kind == "id" else self.data[0].channel_id
+        return {"id": identifier, "title": "Demo channel", "description": "Python coding tutorials"}
+
+    def uploads(self, channel_id):
+        self.meter("general_units", 3)
+        self.calls.append("uploads")
+        return [v for v in self.data if v.channel_id == channel_id][:5]
+
+    def library(self, source, playlist_id=None):
+        self.meter("general_units", 4)
+        self.calls.append(source)
+        if source == "playlist" and playlist_id != "PLsynthetic01" and playlist_id not in self.created:
+            raise ProviderError("playlistNotFound")
+        rows = (
+            list(self.created.get(playlist_id, self.data[:4]))
+            if source == "playlist"
+            else list(self.data[:4])
+        )
+        self.coverage.set(
+            {
+                **(self.coverage.get() or {}),
+                source: {
+                    "pages": 1,
+                    "items": len(rows),
+                    "analyzed_items": len(rows),
+                    "truncated": False,
+                    "subscribed_channels": len({v.channel_id for v in rows})
+                    if source == "subscriptions"
+                    else None,
+                    "basis": "synthetic fixture",
+                    "excluded_records": 0,
+                },
+            }
+        )
+        return rows
