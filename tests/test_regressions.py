@@ -11,6 +11,36 @@ from youtube_mcp.service import Service
 from youtube_mcp.store import Store
 
 
+@pytest.fixture
+def service():
+    return Service(FakeProvider(), Store(":memory:"))
+
+
+def preview(service, **changes):
+    return service.propose_playlist(
+        Constraints(
+            **{
+                "topic": "python",
+                "total_seconds": 7200,
+                "max_video_seconds": 1200,
+                "language": "en",
+                **changes,
+            }
+        )
+    )
+
+
+def test_unknown_duration_and_live_are_visible_but_not_selected(service):
+    service.provider.data[0].duration_seconds = None
+    service.provider.data[1].live_status = "live"
+    report = service.analyze_library()
+    assert report["unknown_duration_count_in_accepted_sample"] == 1
+    assert report["known_duration_count"] == 3
+    assert sum(report["duration_bins"].values()) == 4
+    p = preview(service)
+    assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
+
+
 def test_store_preserves_existing_parent_permissions(tmp_path):
     import os
     import stat

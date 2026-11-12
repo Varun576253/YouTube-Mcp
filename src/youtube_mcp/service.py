@@ -65,3 +65,66 @@ class Service:
             "cache", key, {"account": self.provider.account, "expires": output["expires_at"], "value": output}
         )
         return output
+
+    @budgeted
+    def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
+        self.derived()
+        if not 1 <= len(title) <= 150:
+            raise ValueError("title must contain 1..150 characters")
+        if constraints.min_total_seconds > constraints.total_seconds:
+            raise ValueError("Minimum fill exceeds upper bound")
+        # Reserve the full read + potential writes before first call; no surprise later quota requirement.
+        self.reserve(general=4 + 50 * (1 + constraints.max_items), search=2)
+        query = constraints.topic
+        if constraints.seed_reference:
+            seed = self.provider.videos([video_id(constraints.seed_reference)])
+            if not seed:
+                raise ValueError("Seed video unavailable")
+            query = query or seed[0].document()
+        candidates = self.provider.search(query)[:100]
+        candidates = list({v.id: v for v in candidates}.values())
+        chosen, total = [], 0
+        for row in rank(query, candidates):
+            v = row["video"]
+            if (
+                row["score"] <= 0
+                or v["duration_seconds"] is None
+                or v["duration_seconds"] > constraints.max_video_seconds
+                or v["live_status"] != "none"
+            ):
+                continue
+            if constraints.language and v["language"] != constraints.language:
+                continue
+            if (
+                total + v["duration_seconds"] <= constraints.total_seconds
+                and len(chosen) < constraints.max_items
+            ):
+                chosen.append(v)
+                total += v["duration_seconds"]
+        if not chosen:
+            raise ValueError("No candidates meet constraints")
+        if total < constraints.min_total_seconds:
+            raise ValueError("Selected candidates cannot meet minimum fill; revise constraints")
+        proposal = {
+            "id": str(uuid.uuid4()),
+            "account": self.provider.account,
+            "provider_mode": "live" if self.provider.live else "synthetic",
+            "expires": time.time() + 900,
+            "title": title,
+            "privacy": "private",
+            "constraints": constraints.model_dump(),
+            "videos": chosen,
+            "total_seconds": total,
+            "shortfall_seconds": constraints.total_seconds - total,
+            "fetched_at": time.time(),
+            "metadata_expires_at": time.time() + 86400,
+            "constraint_report": {
+                "satisfied": True,
+                "selection": "greedy by relevance; not globally optimal",
+                "language_basis": "declared metadata only",
+                "underfill_reason": "bounded eligible candidates, relevance order and hard limits",
+            },
+        }
+        proposal["hash"] = self.digest(proposal)
+        self.store.put("proposal", proposal["id"], proposal)
+        return proposal
