@@ -28,6 +28,17 @@ class Video(BaseModel):
     def url(self) -> str:
         return "https://www.youtube.com/watch?v=" + self.id
 
+    def document(self):
+        return " ".join(
+            [
+                self.title,
+                self.description,
+                *self.tags,
+                f"category_{self.category}" if self.category != "unknown" else "",
+            ]
+        )
+
+
 class Constraints(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     topic: str = Field(default="", max_length=200)
