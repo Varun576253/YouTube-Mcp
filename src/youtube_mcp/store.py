@@ -50,3 +50,17 @@ class Store:
         )
         self.db.commit()
         self.purge_expired()
+
+    @staticmethod
+    def day():
+        return datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+    @staticmethod
+    def reset_at():
+        zone = ZoneInfo("America/Los_Angeles")
+        now = datetime.now(zone)
+        return (
+            datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), zone)
+            .astimezone(UTC)
+            .isoformat()
+        )
