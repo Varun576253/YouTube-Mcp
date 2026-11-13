@@ -102,3 +102,30 @@ def channel_ref(value: str) -> tuple[str, str]:
     if re.fullmatch(r"@[A-Za-z0-9_.-]{3,30}", value):
         return "forHandle", value
     raise ValueError("Expected channel ID, @handle, or canonical channel URL")
+
+
+def rank(query: str, videos: list[Video]) -> list[dict]:
+    videos = list({v.id: v for v in videos}.values())
+    docs = [Counter(re.findall(r"\w+", text.lower())) for text in [query, *[v.document() for v in videos]]]
+    df = Counter(word for doc in docs for word in doc)
+    vectors = [
+        {w: count * (1 + math.log((len(docs) + 1) / (df[w] + 1))) for w, count in doc.items()} for doc in docs
+    ]
+
+    def cosine(a, b):
+        norm = math.sqrt(sum(x * x for x in a.values()) * sum(x * x for x in b.values()))
+        return sum(x * b.get(w, 0) for w, x in a.items()) / norm if norm else 0.0
+
+    return sorted(
+        [
+            {
+                "video": v.model_dump(mode="json"),
+                "score": round(cosine(vectors[0], vec), 6),
+                "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+                "shared_terms": sorted(set(docs[0]) & set(vec))[:12],
+                "provenance": "normalized provider metadata; not YouTube recommendations",
+            }
+            for v, vec in zip(videos, vectors[1:])
+        ],
+        key=lambda x: (-x["score"], x["video"]["id"]),
+    )
