@@ -18,6 +18,26 @@ from .providers import FakeProvider, Provider
 from .store import Store
 
 
+def budgeted(method):
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        token = self.reservation.set(None)
+        self.provider.coverage.set({})
+        deadline_token = self.deadline.set(
+            time.monotonic() + (60 if method.__name__ == "create_playlist" else 30)
+        )
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            reservation = self.reservation.get()
+            if reservation:
+                self.store.release(reservation)
+            self.reservation.reset(token)
+            self.deadline.reset(deadline_token)
+
+    return wrapper
+
+
 class Service:
     def __init__(self, provider: Provider | None = None, store: Store | None = None):
         self.provider = provider or FakeProvider()
@@ -40,6 +60,15 @@ class Service:
             type(v) is not int or v <= 0 for v in self.cost_map.values()
         ):
             raise ValueError("Quota costs must be positive integers")
+
+    def reserve(self, general=0, search=0):
+        factor = max(self.cost_map["read_unit"], (self.cost_map["write_unit"] + 49) // 50)
+        self.reservation.set(
+            self.store.reserve(
+                {"general_units": general * factor, "search_calls": search * self.cost_map["search_call"]},
+                self.limits,
+            )
+        )
 
     @budgeted
     def get_video(self, reference):

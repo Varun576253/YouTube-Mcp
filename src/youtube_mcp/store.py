@@ -64,3 +64,25 @@ class Store:
             .astimezone(UTC)
             .isoformat()
         )
+
+    @serialized
+    def reserve(self, costs, limits):
+        day = self.day()
+        identifier = str(uuid.uuid4())
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute("SELECT 1 FROM state WHERE kind='quota_stop' AND id=?", (day,)).fetchone():
+                raise ValueError("Upstream quota exhausted; wait for Pacific reset before any provider call")
+            self.db.execute("DELETE FROM reservations WHERE expires < ?", (time.time(),))
+            used = dict(self.db.execute("SELECT bucket,used FROM quota_usage WHERE day=?", (day,)))
+            held = {}
+            for row in self.db.execute("SELECT remaining FROM reservations WHERE day=?", (day,)):
+                for bucket, cost in json.loads(row[0]).items():
+                    held[bucket] = held.get(bucket, 0) + cost
+            if any(used.get(k, 0) + held.get(k, 0) + v > limits.get(k, 0) for k, v in costs.items()):
+                raise ValueError("Workflow quota budget exceeded before any provider call")
+            self.db.execute(
+                "INSERT INTO reservations VALUES(?,?,?,?)",
+                (identifier, day, json.dumps(costs), time.time() + 600),
+            )
+        return identifier
