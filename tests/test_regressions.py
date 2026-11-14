@@ -41,6 +41,13 @@ def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
 
 
+def test_seed_proposal_and_invalid_title(service):
+    p = preview(service, topic="", seed_reference="demo0000000")
+    assert p["videos"]
+    with pytest.raises(ValueError, match="title"):
+        service.propose_playlist(Constraints(topic="python", total_seconds=500, max_video_seconds=300), "")
+
+
 def test_store_preserves_existing_parent_permissions(tmp_path):
     import os
     import stat
