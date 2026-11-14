@@ -86,3 +86,47 @@ class Store:
                 (identifier, day, json.dumps(costs), time.time() + 600),
             )
         return identifier
+
+    @serialized
+    def charge(self, identifier, bucket, cost):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute(
+                "SELECT 1 FROM state WHERE kind='quota_stop' AND id=?", (self.day(),)
+            ).fetchone():
+                raise ValueError("Upstream quota exhausted; wait for Pacific reset before any provider call")
+            row = self.db.execute(
+                "SELECT day,remaining,expires FROM reservations WHERE id=?", (identifier,)
+            ).fetchone()
+            if not row or row[0] != self.day() or row[2] < time.time():
+                raise ValueError("Quota reservation expired or day changed; restart workflow")
+            remaining = json.loads(row[1])
+            if remaining.get(bucket, 0) < cost:
+                raise ValueError("Provider call exceeds reserved workflow; request blocked")
+            remaining[bucket] -= cost
+            self.db.execute(
+                "UPDATE reservations SET remaining=? WHERE id=?", (json.dumps(remaining), identifier)
+            )
+            self.db.execute(
+                "INSERT INTO quota_usage VALUES(?,?,?) ON CONFLICT(day,bucket) DO UPDATE SET used=used+excluded.used",
+                (row[0], bucket, cost),
+            )
+
+    @serialized
+    def release(self, identifier):
+        self.db.execute("DELETE FROM reservations WHERE id=?", (identifier,))
+        self.db.commit()
+
+    @serialized
+    def quota(self):
+        return dict(self.db.execute("SELECT bucket,used FROM quota_usage WHERE day=?", (self.day(),)))
+
+    @serialized
+    def held_quota(self):
+        held = {}
+        for (raw,) in self.db.execute(
+            "SELECT remaining FROM reservations WHERE day=? AND expires>?", (self.day(), time.time())
+        ):
+            for bucket, cost in json.loads(raw).items():
+                held[bucket] = held.get(bucket, 0) + cost
+        return held

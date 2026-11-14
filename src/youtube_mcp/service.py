@@ -70,6 +70,20 @@ class Service:
             )
         )
 
+    def charge(self, bucket, cost):
+        if time.monotonic() >= self.deadline.get():
+            raise TimeoutError("Workflow deadline exceeded before provider call")
+        if bucket == "search_calls":
+            cost *= self.cost_map["search_call"]
+        else:
+            cost = (
+                cost // 50 * self.cost_map["write_unit"] if cost >= 50 else cost * self.cost_map["read_unit"]
+            )
+        self.store.charge(self.reservation.get(), bucket, cost)
+        usage = self.usage.get()
+        if usage is not None:
+            usage[bucket] = usage.get(bucket, 0) + cost
+
     @budgeted
     def get_video(self, reference):
         identifier = video_id(reference)
