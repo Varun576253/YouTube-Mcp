@@ -110,6 +110,19 @@ class Service:
         return output
 
     @budgeted
+    def find_similar_videos(self, reference, limit=10):
+        self.derived()
+        identifier = video_id(reference)
+        if not 1 <= limit <= 20:
+            raise ValueError("limit must be 1..20")
+        self.reserve(general=3, search=2)
+        original = self.provider.videos([identifier])
+        if not original:
+            raise ValueError("Video unavailable")
+        candidates = self.provider.search(original[0].title)[:100]
+        return rank(original[0].document(), [v for v in candidates if v.id != identifier])[:limit]
+
+    @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
         self.derived()
         if not 1 <= len(title) <= 150:
