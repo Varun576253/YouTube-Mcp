@@ -162,3 +162,97 @@ class FakeProvider:
         self.meter("general_units", 50)
         self.calls.append("insert")
         self.created[playlist].extend(v for v in self.data if v.id == video)
+
+
+class LiveProvider:
+    """Bounded official API v3 adapter. Each read uses at most two pages / 100 candidates."""
+
+    live = True
+
+    def __init__(self, account, transport=None):
+        self.account = account
+        self.transport = transport
+        self.timeout = lambda: 30
+        self.meter = lambda bucket, cost: None
+        self.coverage = ContextVar("live_coverage", default=None)
+        self.page_info = ContextVar("page_info", default=None)
+        self.blocked_quota_day = None
+        self.quota_exhausted = lambda: None
+        self.authorization_failed = lambda: None
+
+    def _request(self, endpoint, params=None, body=None):
+        from .store import Store
+
+        if self.blocked_quota_day == Store.day():
+            raise ProviderError("quotaExceeded")
+        if endpoint not in {"videos", "channels", "search", "subscriptions", "playlistItems", "playlists"}:
+            raise ProviderError("Unsupported API operation", "INVALID_INPUT")
+        try:
+            secure_credential_store()
+            raw = keyring.get_password("youtube-mcp", self.account)
+        except Exception:  # noqa: BLE001 - OS backend failures contain sensitive details
+            raise ProviderError(
+                "OS credential store unavailable; configure a supported vault", "AUTH_REQUIRED"
+            ) from None
+        if not raw:
+            raise ProviderError("OAuth authorization required; run the local auth CLI", "AUTH_REQUIRED")
+        try:
+            credentials = Credentials.from_authorized_user_info(json.loads(raw))
+        except (ValueError, TypeError, KeyError):
+            raise ProviderError(
+                "Invalid stored authorization; reauthorize locally", "AUTH_REQUIRED"
+            ) from None
+        if not credentials.valid:
+            try:
+                credentials.refresh(lambda *a, **kw: Request()(*a, **{**kw, "timeout": self.timeout()}))
+                keyring.set_password("youtube-mcp", self.account, credentials.to_json())
+            except Exception:  # noqa: BLE001 - sanitize third-party credential errors
+                self.authorization_failed()
+                raise ProviderError("OAuth refresh failed; reauthorize locally", "AUTH_REQUIRED") from None
+        if body is not None and not credentials.has_scopes([WRITE_SCOPE]):
+            raise ProviderError("Incremental write authorization required", "INSUFFICIENT_SCOPE")
+        self.meter("search_calls" if endpoint == "search" else "general_units", 50 if body is not None else 1)
+        try:
+            with httpx.Client(timeout=self.timeout(), transport=self.transport) as client:
+                response = client.request(
+                    "POST" if body is not None else "GET",
+                    f"https://www.googleapis.com/youtube/v3/{endpoint}",
+                    params=params,
+                    json=body,
+                    headers={"Authorization": f"Bearer {credentials.token}"},
+                )
+            if response.is_error:
+                try:
+                    errors = response.json().get("error", {}).get("errors") or [{}]
+                    reason = errors[0].get("reason", "apiError")
+                except (ValueError, AttributeError, IndexError, TypeError):
+                    reason = "apiError"
+                allowed = {
+                    "quotaExceeded",
+                    "youtubeSignupRequired",
+                    "rateLimitExceeded",
+                    "videoNotFound",
+                    "playlistNotFound",
+                    "forbidden",
+                    "authError",
+                    "insufficientPermissions",
+                }
+                if reason == "quotaExceeded":
+                    self.blocked_quota_day = Store.day()
+                    self.quota_exhausted()
+                if reason == "authError" or response.status_code == 401:
+                    self.authorization_failed()
+                code = (
+                    "AUTH_REQUIRED"
+                    if response.status_code == 401
+                    else "RATE_LIMITED"
+                    if response.status_code == 429
+                    else None
+                )
+                raise ProviderError(reason if reason in allowed else f"HTTP {response.status_code}", code)
+            return response.json()
+        except (httpx.HTTPError, ValueError):
+            raise ProviderError(
+                "Transport failure; inspect operation before any write retry",
+                "AMBIGUOUS_WRITE" if body is not None else "PROVIDER_FAILURE",
+            ) from None
