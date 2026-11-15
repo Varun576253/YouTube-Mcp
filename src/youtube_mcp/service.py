@@ -123,6 +123,50 @@ class Service:
         return rank(original[0].document(), [v for v in candidates if v.id != identifier])[:limit]
 
     @budgeted
+    def find_similar_channels(self, reference, limit=10):
+        self.derived()
+        kind, ref = channel_ref(reference)
+        if not 1 <= limit <= 20:
+            raise ValueError("limit must be 1..20")
+        self.reserve(general=6, search=2)
+        channel = self.provider.channel(kind, ref)
+        sample = self.provider.uploads(channel["id"])
+        query = (
+            channel["title"]
+            + " "
+            + channel.get("description", "")
+            + " "
+            + " ".join(v.document() for v in sample)
+        )
+        ranked = rank(
+            query,
+            self.provider.search(channel["title"])[:100],
+        )
+        grouped = {}
+        for row in ranked:
+            v = row["video"]
+            if v["channel_id"] != channel["id"]:
+                item = grouped.setdefault(
+                    v["channel_id"],
+                    {
+                        "channel_id": v["channel_id"],
+                        "title": v["channel_title"],
+                        "score": 0,
+                        "sample_size": 0,
+                        "url": "https://www.youtube.com/channel/" + v["channel_id"],
+                        "source_sample_size": len(sample),
+                        "sampling_coverage": "at most 5 source uploads; candidates from at most 100 search videos",
+                        "reason": "Mean TF-IDF similarity of observed candidate uploads against source channel text and uploads",
+                        "low_evidence": not bool(channel.get("description") or sample),
+                    },
+                )
+                item["score"] += row["score"]
+                item["sample_size"] += 1
+        for item in grouped.values():
+            item["score"] = round(item["score"] / item["sample_size"], 6)
+        return sorted(grouped.values(), key=lambda x: (-x["score"], x["channel_id"]))[:limit]
+
+    @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
         self.derived()
         if not 1 <= len(title) <= 150:
