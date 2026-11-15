@@ -41,6 +41,14 @@ def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
 
 
+def test_minimum_fill_refused_without_write(service):
+    with pytest.raises(ValueError, match="minimum fill"):
+        preview(service, min_total_seconds=7000)
+    with pytest.raises(ValueError, match="Minimum fill"):
+        preview(service, min_total_seconds=8000)
+    assert "create" not in service.provider.calls
+
+
 def test_seed_proposal_and_invalid_title(service):
     p = preview(service, topic="", seed_reference="demo0000000")
     assert p["videos"]
