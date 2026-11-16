@@ -228,3 +228,11 @@ class Service:
         proposal["hash"] = self.digest(proposal)
         self.store.put("proposal", proposal["id"], proposal)
         return proposal
+
+    @staticmethod
+    def digest(proposal):
+        return hashlib.sha256(
+            json.dumps(
+                {k: v for k, v in proposal.items() if k != "hash"}, sort_keys=True, separators=(",", ":")
+            ).encode()
+        ).hexdigest()
