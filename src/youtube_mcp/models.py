@@ -104,6 +104,16 @@ def channel_ref(value: str) -> tuple[str, str]:
     raise ValueError("Expected channel ID, @handle, or canonical channel URL")
 
 
+def duration(value: str) -> int:
+    match = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", value)
+    if not match:
+        raise ValueError("Invalid ISO 8601 duration")
+    seconds = sum(int(n or 0) * factor for n, factor in zip(match.groups(), [86400, 3600, 60, 1]))
+    if not seconds:
+        raise ValueError("Unavailable/zero duration")
+    return seconds
+
+
 def rank(query: str, videos: list[Video]) -> list[dict]:
     videos = list({v.id: v for v in videos}.values())
     docs = [Counter(re.findall(r"\w+", text.lower())) for text in [query, *[v.document() for v in videos]]]

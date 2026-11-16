@@ -256,3 +256,38 @@ class LiveProvider:
                 "Transport failure; inspect operation before any write retry",
                 "AMBIGUOUS_WRITE" if body is not None else "PROVIDER_FAILURE",
             ) from None
+
+    def videos(self, identifiers):
+        items = []
+        for start in range(0, min(len(identifiers), 100), 50):
+            response = self._request(
+                "videos", {"part": "snippet,contentDetails", "id": ",".join(identifiers[start : start + 50])}
+            )
+            for row in response.get("items", []):
+                try:
+                    s = row["snippet"]
+                    items.append(
+                        Video(
+                            id=row["id"],
+                            title=s["title"],
+                            description=s.get("description", ""),
+                            channel_id=s["channelId"],
+                            channel_title=s["channelTitle"],
+                            category=s.get("categoryId", "unknown"),
+                            duration_seconds=self._duration(row.get("contentDetails", {}).get("duration")),
+                            language=s.get("defaultAudioLanguage", s.get("defaultLanguage")),
+                            tags=s.get("tags", []),
+                            published_at=s.get("publishedAt"),
+                            live_status=s.get("liveBroadcastContent", "none"),
+                        )
+                    )
+                except (ValueError, KeyError):
+                    continue
+        return items
+
+    @staticmethod
+    def _duration(value):
+        try:
+            return duration(value or "")
+        except ValueError:
+            return None
