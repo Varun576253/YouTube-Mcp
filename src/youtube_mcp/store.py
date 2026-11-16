@@ -66,6 +66,19 @@ class Store:
         )
 
     @serialized
+    def put(self, kind, identifier, value):
+        self.db.execute("INSERT OR REPLACE INTO state VALUES(?,?,?)", (kind, identifier, json.dumps(value)))
+        self.db.commit()
+
+    @serialized
+    def get(self, kind, identifier):
+        self.purge_expired()
+        row = self.db.execute("SELECT data FROM state WHERE kind=? AND id=?", (kind, identifier)).fetchone()
+        if not row:
+            raise ValueError("Unknown record")
+        return json.loads(row[0])
+
+    @serialized
     def reserve(self, costs, limits):
         day = self.day()
         identifier = str(uuid.uuid4())
