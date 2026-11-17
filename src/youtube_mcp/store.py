@@ -66,6 +66,19 @@ class Store:
         )
 
     @serialized
+    def purge_expired(self):
+        now = time.time()
+        for kind, identifier, data in self.db.execute(
+            "SELECT kind,id,data FROM state WHERE kind IN ('proposal','cache')"
+        ).fetchall():
+            value = json.loads(data)
+            if now >= value.get("expires", 0) + (86400 if kind == "proposal" else 0):
+                self.db.execute("DELETE FROM state WHERE kind=? AND id=?", (kind, identifier))
+                self.db.execute("DELETE FROM state WHERE kind='approval' AND id=?", (identifier,))
+        self.db.execute("DELETE FROM reservations WHERE expires < ?", (now,))
+        self.db.commit()
+
+    @serialized
     def put(self, kind, identifier, value):
         self.db.execute("INSERT OR REPLACE INTO state VALUES(?,?,?)", (kind, identifier, json.dumps(value)))
         self.db.commit()
