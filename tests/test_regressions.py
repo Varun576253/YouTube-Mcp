@@ -41,6 +41,13 @@ def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
 
 
+def test_channel_source_sample_and_tie_order(service):
+    rows = service.find_similar_channels("@demo")
+    assert "uploads" in service.provider.calls
+    assert all(r["source_sample_size"] == 3 and r["url"].startswith("https://") for r in rows)
+    assert rank("", service.provider.data) == rank("", list(reversed(service.provider.data)))
+
+
 def test_minimum_fill_refused_without_write(service):
     with pytest.raises(ValueError, match="minimum fill"):
         preview(service, min_total_seconds=7000)
