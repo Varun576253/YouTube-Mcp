@@ -257,6 +257,18 @@ class LiveProvider:
                 "AMBIGUOUS_WRITE" if body is not None else "PROVIDER_FAILURE",
             ) from None
 
+    def _pages(self, endpoint, params):
+        items = []
+        for page in range(2):
+            response = self._request(endpoint, {**params, "maxResults": 50})
+            items.extend(response.get("items", []))
+            token = response.get("nextPageToken")
+            if not token:
+                break
+            params = {**params, "pageToken": token}
+        self.page_info.set({"pages": page + 1, "items": len(items), "truncated": bool(token)})
+        return items[:100]
+
     def videos(self, identifiers):
         items = []
         for start in range(0, min(len(identifiers), 100), 50):
@@ -291,3 +303,19 @@ class LiveProvider:
             return duration(value or "")
         except ValueError:
             return None
+
+    def search(self, query):
+        rows = self._pages("search", {"part": "snippet", "q": query[:200], "type": "video"})
+        info = self.page_info.get() or {}
+        videos = self.videos([row["id"]["videoId"] for row in rows])
+        self.coverage.set(
+            {
+                **(self.coverage.get() or {}),
+                "search": {
+                    **info,
+                    "analyzed_items": len(videos),
+                    "excluded_records": len(rows) - len(videos),
+                },
+            }
+        )
+        return videos
