@@ -166,6 +166,14 @@ class Service:
             item["score"] = round(item["score"] / item["sample_size"], 6)
         return sorted(grouped.values(), key=lambda x: (-x["score"], x["channel_id"]))[:limit]
 
+    def _sources(self, source, playlist_id):
+        sources = source if isinstance(source, list) else [source]
+        if not sources or len(sources) > 3 or len(set(sources)) != len(sources):
+            raise ValueError("Select one to three distinct library sources")
+        for selected in sources:
+            self._library(selected, playlist_id)
+        return sources
+
     @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
         self.derived()
