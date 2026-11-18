@@ -47,6 +47,36 @@ def find_similar_channels(reference: Reference, limit: Limit = 10) -> dict:
     return service.find_similar_channels(reference, limit)
 
 
+@mcp.resource("youtube://server/capabilities")
+def capabilities() -> str:
+    return json.dumps(
+        {
+            "mode": "live" if service.provider.live else "synthetic",
+            "schema_version": SCHEMA_VERSION,
+            "derived_live": "policy gated",
+            "approval": "trusted local CLI",
+            "candidate_limit": 100,
+            "playlist_limit": 20,
+            "cache_ttl_hours": 24,
+            "quota_cost_version": service.cost_version,
+            "watch_history": False,
+        }
+    )
+
+
+@mcp.resource("youtube://quota/status")
+def quota_status() -> str:
+    return json.dumps(
+        {
+            "used": service.store.quota(),
+            "reserved": service.store.held_quota(),
+            "limits": service.limits,
+            "reset": "Pacific midnight; unused reservations released after workflow",
+            "reset_at": service.store.reset_at(),
+        }
+    )
+
+
 def main():
     logging.basicConfig(level=logging.WARNING, format="%(message)s", stream=sys.stderr, force=True)
     logging.getLogger("youtube_mcp.audit").setLevel(logging.INFO)
