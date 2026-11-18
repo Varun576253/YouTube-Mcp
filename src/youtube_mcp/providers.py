@@ -319,3 +319,9 @@ class LiveProvider:
             }
         )
         return videos
+
+    def channel(self, kind, reference):
+        rows = self._request("channels", {"part": "snippet", kind: reference}).get("items", [])
+        if not rows:
+            raise ProviderError("Channel unavailable", "NOT_FOUND_OR_INACCESSIBLE")
+        return {"id": rows[0]["id"], **rows[0]["snippet"]}
