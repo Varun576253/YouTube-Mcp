@@ -244,3 +244,18 @@ class Service:
                 {k: v for k, v in proposal.items() if k != "hash"}, sort_keys=True, separators=(",", ":")
             ).encode()
         ).hexdigest()
+
+    def owned_record(self, kind, identifier):
+        record = self.store.get(kind, identifier)
+        if kind in {"proposal", "operation"} and (
+            record["account"] != self.provider.account
+            or record.get("provider_mode") != ("live" if self.provider.live else "synthetic")
+        ):
+            raise DomainError("ACCOUNT_MISMATCH", "Record belongs to another account or provider mode")
+        if kind == "operation" and record.get("status") == "creating":
+            record["message"] = (
+                "Operation may be active or interrupted. Inspect the account before any new proposal; no automatic replay."
+            )
+            if time.time() - record.get("started_at", 0) >= 60:
+                record["status"] = "needs_reconciliation"
+        return record

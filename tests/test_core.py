@@ -46,3 +46,13 @@ def test_read_and_similarity(service):
     assert service.find_similar_channels("@demo")
     with pytest.raises(ValueError, match="unavailable"):
         service.get_video("xxxxxxxxxxx")
+
+
+def test_owner_and_mode_scoping(service):
+    p = service.propose_playlist(constraints())
+    service.provider.account = "other-account"
+    with pytest.raises(ValueError, match="another account"):
+        service.owned_record("proposal", p["id"])
+    live = Service(LiveProvider("synthetic-account"), service.store)
+    with pytest.raises(ValueError, match="Live commits disabled"):
+        live.create_playlist(p["id"])
