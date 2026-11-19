@@ -166,6 +166,13 @@ class Service:
             item["score"] = round(item["score"] / item["sample_size"], 6)
         return sorted(grouped.values(), key=lambda x: (-x["score"], x["channel_id"]))[:limit]
 
+    def _library(self, source, playlist_id):
+        if source not in {"likes", "subscriptions", "playlist"}:
+            raise ValueError("source must be likes, subscriptions or playlist; watch history is unsupported")
+        if source == "playlist" and not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", playlist_id or ""):
+            raise ValueError("Valid accessible playlist_id required")
+        return source
+
     def _sources(self, source, playlist_id):
         sources = source if isinstance(source, list) else [source]
         if not sources or len(sources) > 3 or len(set(sources)) != len(sources):
@@ -173,6 +180,16 @@ class Service:
         for selected in sources:
             self._library(selected, playlist_id)
         return sources
+
+    def _combined_library(self, sources, playlist_id):
+        merged, provenance, dated = {}, {}, {}
+        for selected in sources:
+            for video in self.provider.library(selected, playlist_id):
+                merged[video.id] = video
+                provenance.setdefault(video.id, []).append(selected)
+                if selected == "playlist" and video.added_at is not None:
+                    dated[video.id] = video.added_at
+        return list(merged.values()), provenance, dated
 
     @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
