@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated environments/build/cache outputs; never committed sources"
+paths = [
+  '''(^|[/\\])\.venv[/\\]''',
+  '''(^|[/\\])\.git[/\\]''',
+  '''(^|[/\\])(tmp|dist|output|__pycache__|\.pytest_cache|\.ruff_cache)[/\\]'''
+]
