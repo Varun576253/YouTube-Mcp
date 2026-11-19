@@ -304,6 +304,16 @@ class LiveProvider:
         except ValueError:
             return None
 
+    def uploads(self, channel_id):
+        rows = self._request("channels", {"part": "contentDetails", "id": channel_id}).get("items", [])
+        if not rows:
+            return []
+        upload = rows[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        page = self._request(
+            "playlistItems", {"part": "contentDetails", "playlistId": upload, "maxResults": 5}
+        )
+        return self.videos([x["contentDetails"]["videoId"] for x in page.get("items", [])][:5])
+
     def search(self, query):
         rows = self._pages("search", {"part": "snippet", "q": query[:200], "type": "video"})
         info = self.page_info.get() or {}
