@@ -335,3 +335,62 @@ class LiveProvider:
         if not rows:
             raise ProviderError("Channel unavailable", "NOT_FOUND_OR_INACCESSIBLE")
         return {"id": rows[0]["id"], **rows[0]["snippet"]}
+
+    def library(self, source, playlist_id=None):
+        if source not in {"likes", "subscriptions", "playlist"}:
+            raise ProviderError("Unsupported library source", "INVALID_INPUT")
+        if source == "likes":
+            rows = self._pages("videos", {"part": "id", "myRating": "like"})
+            info = self.page_info.get() or {}
+            result = self.videos([row["id"] for row in rows])
+            self.coverage.set(
+                {
+                    **(self.coverage.get() or {}),
+                    source: {
+                        **info,
+                        "analyzed_items": len(result),
+                        "excluded_records": len(rows) - len(result),
+                        "provider_limit": 1000,
+                    },
+                }
+            )
+            return result
+        if source == "playlist":
+            rows = self._pages("playlistItems", {"part": "snippet,contentDetails", "playlistId": playlist_id})
+            info = self.page_info.get() or {}
+            videos = self.videos([row["contentDetails"]["videoId"] for row in rows])
+            added = {row["contentDetails"]["videoId"]: row["snippet"]["publishedAt"] for row in rows}
+            self.coverage.set(
+                {
+                    **(self.coverage.get() or {}),
+                    source: {
+                        **info,
+                        "analyzed_items": len(videos),
+                        "excluded_records": len(rows) - len(videos),
+                    },
+                }
+            )
+            return [v.model_copy(update={"added_at": datetime.fromisoformat(added[v.id])}) for v in videos]
+        all_rows = self._pages("subscriptions", {"part": "snippet", "mine": "true"})
+        info = self.page_info.get() or {}
+        rows = all_rows[:20]
+        # One bounded upload-feed sample per channel; not watch history.
+        results = []
+        for row in rows:
+            cid = row["snippet"]["resourceId"]["channelId"]
+            results.extend(self.uploads(cid))
+        self.coverage.set(
+            {
+                **(self.coverage.get() or {}),
+                source: {
+                    **info,
+                    "subscribed_channels": len(all_rows),
+                    "sampled_channels": len(rows),
+                    "analyzed_items": len(results),
+                    "upload_cap_per_channel": 5,
+                    "truncated": info["truncated"] or len(all_rows) > 20,
+                    "excluded_records": None,
+                },
+            }
+        )
+        return results[:100]
