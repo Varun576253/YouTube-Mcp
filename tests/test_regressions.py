@@ -30,6 +30,11 @@ def preview(service, **changes):
     )
 
 
+def consent(service, p):
+    # Synthetic test double only. This is not a recorded human approval.
+    service.store.put("approval", p["id"], {"hash": p["hash"]})
+
+
 def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     service.provider.data[0].duration_seconds = None
     service.provider.data[1].live_status = "live"

@@ -20,6 +20,10 @@ def constraints(**changes):
     )
 
 
+def approve(s, p):
+    s.store.put("approval", p["id"], {"hash": p["hash"]})
+
+
 @pytest.mark.parametrize(
     "ref",
     [
@@ -46,6 +50,19 @@ def test_read_and_similarity(service):
     assert service.find_similar_channels("@demo")
     with pytest.raises(ValueError, match="unavailable"):
         service.get_video("xxxxxxxxxxx")
+
+
+@pytest.mark.parametrize("mutation", ["expiry", "account", "title"])
+def test_approval_bound_to_frozen_preview(service, mutation):
+    p = service.propose_playlist(constraints())
+    approve(service, p)
+    p[{"expiry": "expires", "account": "account", "title": "title"}[mutation]] = (
+        time.time() - 1 if mutation == "expiry" else "changed"
+    )
+    service.store.put("proposal", p["id"], p)
+    with pytest.raises(ValueError):
+        service.create_playlist(p["id"])
+    assert "create" not in service.provider.calls
 
 
 def test_owner_and_mode_scoping(service):
