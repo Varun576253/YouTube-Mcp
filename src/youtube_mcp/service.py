@@ -192,6 +192,42 @@ class Service:
         return list(merged.values()), provenance, dated
 
     @budgeted
+    def recommend_videos(self, source="likes", playlist_id=None, limit=10, include_known=False):
+        self.derived()
+        sources = self._sources(source, playlist_id)
+        if not 1 <= limit <= 20:
+            raise ValueError("limit must be 1..20")
+        self.reserve(general=64 * len(sources) + 2, search=2)
+        library, _provenance, _ = self._combined_library(sources, playlist_id)
+        if not library:
+            return []
+        ids = {v.id for v in library}
+        candidates = [
+            v for v in self.provider.search(library[0].title)[:100] if include_known or v.id not in ids
+        ]
+        # Equal source weights; within each source normalize by a cosine vector.
+        by_source = {
+            s: rank(" ".join(v.document() for v in library if s in _provenance[v.id]), candidates)
+            for s in sources
+        }
+        combined = {}
+        for selected, rows in by_source.items():
+            for row in rows:
+                item = combined.setdefault(row["video"]["id"], {**row, "score": 0, "source_scores": {}})
+                item["source_scores"][selected] = row["score"]
+                item["score"] += row["score"] / len(sources)
+        rows = sorted(combined.values(), key=lambda r: (-r["score"], r["video"]["id"]))[:limit]
+        for row in rows:
+            row["library_provenance"] = {
+                "sources": sources,
+                "unique_seed_videos": len(library),
+                "bounded_sample": True,
+                "coverage": {s: (self.provider.coverage.get() or {}).get(s, {}) for s in sources},
+                "weights": {s: 1 / len(sources) for s in sources},
+            }
+        return rows
+
+    @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
         self.derived()
         if not 1 <= len(title) <= 150:
