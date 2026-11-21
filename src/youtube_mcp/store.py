@@ -148,6 +148,57 @@ class Store:
         return dict(self.db.execute("SELECT bucket,used FROM quota_usage WHERE day=?", (self.day(),)))
 
     @serialized
+    def claim_operation(self, identifier, operation, expected_hash):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            approval = self.db.execute(
+                "SELECT data FROM state WHERE kind='approval' AND id=?", (identifier,)
+            ).fetchone()
+            proposal = self.db.execute(
+                "SELECT data FROM state WHERE kind='proposal' AND id=?", (identifier,)
+            ).fetchone()
+            if not approval or not proposal:
+                raise DomainError("APPROVAL_REQUIRED", "Approval required")
+            consent, preview = json.loads(approval[0]), json.loads(proposal[0])
+            if (
+                preview["account"] != operation["account"]
+                or preview["provider_mode"] != operation["provider_mode"]
+                or consent.get("account", preview["account"]) != operation["account"]
+                or consent.get("provider_mode", preview["provider_mode"]) != operation["provider_mode"]
+            ):
+                raise DomainError("ACCOUNT_MISMATCH", "Approval belongs to another account or provider mode")
+            if preview["expires"] <= time.time():
+                raise DomainError("PROPOSAL_EXPIRED", "Proposal expired before operation claim")
+            digest = hashlib.sha256(
+                json.dumps(
+                    {k: v for k, v in preview.items() if k != "hash"}, sort_keys=True, separators=(",", ":")
+                ).encode()
+            ).hexdigest()
+            if self.db.execute(
+                "SELECT 1 FROM state WHERE kind='rejection' AND id=?", (identifier,)
+            ).fetchone():
+                raise DomainError("APPROVAL_REQUIRED", "Approval rejected; generate a fresh preview")
+            if consent.get("consumed_at"):
+                raise DomainError("APPROVAL_REQUIRED", "Approval consumed; cannot claim a second operation")
+            if (
+                consent.get("hash") != expected_hash
+                or preview.get("hash") != expected_hash
+                or digest != expected_hash
+            ):
+                raise DomainError(
+                    "STALE_PROPOSAL", "Proposal or approval hash changed before operation claim"
+                )
+            self.db.execute(
+                "INSERT INTO state VALUES('operation',?,?)", (operation["id"], json.dumps(operation))
+            )
+            consent.update(
+                consumed_at=time.time(), account=operation["account"], operation_id=operation["id"]
+            )
+            self.db.execute(
+                "UPDATE state SET data=? WHERE kind='approval' AND id=?", (json.dumps(consent), identifier)
+            )
+
+    @serialized
     def held_quota(self):
         held = {}
         for (raw,) in self.db.execute(
