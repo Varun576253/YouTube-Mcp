@@ -394,3 +394,17 @@ class LiveProvider:
             }
         )
         return results[:100]
+
+    def create(self, title):
+        return self._request(
+            "playlists",
+            {"part": "snippet,status"},
+            {"snippet": {"title": title}, "status": {"privacyStatus": "private"}},
+        )["id"]
+
+    def insert(self, playlist, video):
+        self._request(
+            "playlistItems",
+            {"part": "snippet"},
+            {"snippet": {"playlistId": playlist, "resourceId": {"kind": "youtube#video", "videoId": video}}},
+        )
