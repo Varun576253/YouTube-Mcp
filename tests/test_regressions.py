@@ -53,6 +53,13 @@ def test_channel_source_sample_and_tie_order(service):
     assert rank("", service.provider.data) == rank("", list(reversed(service.provider.data)))
 
 
+def test_equal_source_weights_and_known_opt_in(service):
+    rows = service.recommend_videos(["likes", "subscriptions"], include_known=True)
+    assert all(set(r["source_scores"]) == {"likes", "subscriptions"} for r in rows)
+    assert all(r["library_provenance"]["weights"] == {"likes": 0.5, "subscriptions": 0.5} for r in rows)
+    assert any(r["video"]["id"] == "demo0000000" for r in rows)
+
+
 def test_minimum_fill_refused_without_write(service):
     with pytest.raises(ValueError, match="minimum fill"):
         preview(service, min_total_seconds=7000)
