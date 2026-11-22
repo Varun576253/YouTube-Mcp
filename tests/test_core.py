@@ -59,6 +59,14 @@ def test_read_and_similarity(service):
         service.get_video("xxxxxxxxxxx")
 
 
+def test_preview_strict_bounds_and_unknown_language(service):
+    p = service.propose_playlist(constraints())
+    assert p["total_seconds"] <= 1000
+    assert p["shortfall_seconds"] == 1000 - p["total_seconds"]
+    assert all(v["language"] == "en" and v["duration_seconds"] <= 600 for v in p["videos"])
+    assert "create" not in service.provider.calls
+
+
 @pytest.mark.parametrize("mutation", ["expiry", "account", "title"])
 def test_approval_bound_to_frozen_preview(service, mutation):
     p = service.propose_playlist(constraints())
