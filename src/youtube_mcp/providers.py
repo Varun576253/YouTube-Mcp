@@ -17,6 +17,18 @@ READ_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
 WRITE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
 
 
+def secure_credential_store():
+    """Reject plaintext/unknown keyring backends on reads and refresh writes too."""
+    backend = keyring.get_keyring()
+    if backend.__class__.__module__ not in {
+        "keyring.backends.Windows",
+        "keyring.backends.macOS",
+        "keyring.backends.SecretService",
+    }:
+        raise ProviderError("Configure a supported OS credential vault", "AUTH_REQUIRED")
+    return backend
+
+
 class ProviderError(RuntimeError):
     def __init__(self, message, code=None):
         super().__init__(message)

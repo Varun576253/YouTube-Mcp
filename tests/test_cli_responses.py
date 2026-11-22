@@ -74,3 +74,12 @@ def test_terminal_refuses_redirected_or_wrong_account(terminal, monkeypatch):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     with pytest.raises(SystemExit):
         invoke(["approve", p["id"]], p["hash"])
+
+
+def test_auth_missing_file_and_insecure_store(terminal, monkeypatch):
+    invoke = terminal[-1]
+    with pytest.raises(SystemExit):
+        invoke(["auth"])
+    monkeypatch.setattr(cli.keyring, "get_keyring", lambda: object())
+    with pytest.raises(SystemExit):
+        invoke(["auth", "--client-secrets", "outside.json"])
