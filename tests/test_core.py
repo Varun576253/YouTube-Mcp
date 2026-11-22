@@ -38,6 +38,13 @@ def test_bad_reference(ref):
         video_id(ref)
 
 
+def test_rank_and_missing_tags(service):
+    rows = rank("Python functions", service.provider.data)
+    assert rows[0]["video"]["id"] == "demo0000000"
+    assert all(0 <= r["score"] <= 1 for r in rows)
+    assert rank("", service.provider.data)[0]["score"] == 0
+
+
 def test_constraints_validation():
     for change in [{"total_seconds": 0}, {"max_items": 21}, {"language": "English"}]:
         with pytest.raises(ValidationError):
