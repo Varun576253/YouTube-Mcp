@@ -76,6 +76,42 @@ def test_terminal_refuses_redirected_or_wrong_account(terminal, monkeypatch):
         invoke(["approve", p["id"]], p["hash"])
 
 
+@pytest.mark.parametrize("write", [False, True])
+def test_auth_pkce_scopes_and_channel_binding(terminal, monkeypatch, write, capsys):
+    _, secrets, flows, invoke = terminal
+
+    class Credentials:
+        def to_json(self):
+            return "synthetic-secret-not-to-print"
+
+    class Flow:
+        def run_local_server(self, **kwargs):
+            flows.append(kwargs)
+            return Credentials()
+
+    def factory(path, scopes, **kwargs):
+        flows.append({"scopes": scopes, **kwargs})
+        return Flow()
+
+    monkeypatch.setattr(cli.InstalledAppFlow, "from_client_secrets_file", factory)
+
+    class Provider:
+        def __init__(self, account):
+            pass
+
+        def verify_identity(self):
+            self.meter("general_units", 1)
+            return "UC" + "x" * 22
+
+    monkeypatch.setattr(cli, "LiveProvider", Provider)
+    invoke(["auth", "--account", "test", "--client-secrets", "outside.json", *(["--write"] if write else [])])
+    assert flows[0]["autogenerate_code_verifier"] is True
+    assert flows[1]["bind_addr"] == "127.0.0.1"
+    assert (cli.WRITE_SCOPE in flows[0]["scopes"]) == write
+    assert secrets["youtube-mcp-identity", "test"].startswith("UC")
+    assert "synthetic-secret-not-to-print" not in capsys.readouterr().out
+
+
 def test_auth_missing_file_and_insecure_store(terminal, monkeypatch):
     invoke = terminal[-1]
     with pytest.raises(SystemExit):
