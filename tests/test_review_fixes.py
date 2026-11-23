@@ -12,6 +12,38 @@ from youtube_mcp.service import Service
 from youtube_mcp.store import Store
 
 
+@pytest.fixture
+def service():
+    return Service(FakeProvider(), Store(":memory:"))
+
+
+def test_channel_identity_collisions_consistent_across_periods(service):
+    service.provider.data = service.provider.data[:4]
+    for video, letter in zip(service.provider.data, ["a", "b", "a", "c"]):
+        video.channel_id = "UC" + letter * 22
+        video.channel_title = "Shared display name"
+    periods = [
+        {"start": "2026-06-01T00:00:00Z", "end": "2026-08-01T00:00:00Z"},
+        {"start": "2026-08-01T00:00:00Z", "end": "2026-10-01T00:00:00Z"},
+    ]
+    report = service.analyze_library(["likes", "playlist"], "PLsynthetic01", periods=periods)
+    expected = [
+        {"channel_id": "UC" + letter * 22, "channel_title": "Shared display name", "video_count": count}
+        for letter, count in [("a", 2), ("b", 1), ("c", 1)]
+    ]
+    assert report["sample_size"] == 4  # Combined-source duplicates must not inflate counts.
+    assert report["top_channels"] == expected
+    assert report["period_comparison"]["top_channels"] == [
+        [{**expected[0], "video_count": 1}, expected[1]],
+        [{**expected[0], "video_count": 1}, expected[2]],
+    ]
+    assert sum(item["video_count"] for item in report["top_channels"]) == report["sample_size"]
+    service.provider.data.reverse()
+    reversed_report = service.analyze_library("playlist", "PLsynthetic01", periods=periods)
+    assert reversed_report["top_channels"] == expected
+    assert reversed_report["period_comparison"]["top_channels"] == report["period_comparison"]["top_channels"]
+
+
 @pytest.mark.parametrize(
     "mutation,expected",
     [

@@ -228,6 +228,122 @@ class Service:
         return rows
 
     @budgeted
+    def analyze_library(
+        self, source="likes", playlist_id=None, split_at=None, time_basis="playlist_added", periods=None
+    ):
+        self.derived()
+        sources = self._sources(source, playlist_id)
+        split = datetime.fromisoformat(split_at) if split_at else None
+        if split and split.tzinfo is None:
+            raise ValueError("split_at requires timezone")
+        if time_basis not in {"playlist_added", "published", "snapshot"}:
+            raise ValueError("Unsupported time_basis; like/watch dates do not exist")
+        intervals = []
+        if periods:
+            if len(periods) != 2 or split:
+                raise ValueError("Supply two periods or a split_at, not both")
+            for period in periods:
+                start, end = datetime.fromisoformat(period["start"]), datetime.fromisoformat(period["end"])
+                if not start.tzinfo or not end.tzinfo or start >= end:
+                    raise ValueError("Periods require timezone and start < end")
+                intervals.append((start, end))
+            if intervals[0][1] > intervals[1][0]:
+                raise ValueError("Periods must be ordered and nonoverlapping")
+        self.reserve(general=64 * len(sources))
+        videos, provenance, dated = self._combined_library(sources, playlist_id)
+        titles = {
+            identifier: min(
+                (v.channel_title for v in videos if v.channel_id == identifier and v.channel_title),
+                default="",
+            )
+            for identifier in {v.channel_id for v in videos}
+        }
+
+        def channel_counts(sample):
+            counts = Counter(v.channel_id for v in sample)
+            return [
+                {"channel_id": identifier, "channel_title": titles[identifier], "video_count": count}
+                for identifier, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+            ]
+
+        known_duration = [v.duration_seconds for v in videos if v.duration_seconds is not None]
+        output = {
+            "sample_size": len(videos),
+            "sources": sources,
+            "provenance": provenance,
+            "coverage": "bounded sample; at most 100 per likes/playlist, at most 20 subscribed channel feeds with 5 uploads each; not full history",
+            "bounded_sample": True,
+            "source_coverage": {s: (self.provider.coverage.get() or {}).get(s, {}) for s in sources},
+            "subscription_channel_count": (self.provider.coverage.get() or {})
+            .get("subscriptions", {})
+            .get("subscribed_channels")
+            if "subscriptions" in sources
+            else None,
+            "top_channels": channel_counts(videos),
+            "top_categories": Counter(v.category for v in videos).most_common(),
+            "mean_duration_seconds": round(sum(known_duration) / len(known_duration), 2)
+            if known_duration
+            else None,
+            "median_duration_seconds": median(known_duration) if known_duration else None,
+            "known_duration_count": len(known_duration),
+            "duration_bins": {
+                "under_5min": sum(d < 300 for d in known_duration),
+                "5_to_15min": sum(300 <= d <= 900 for d in known_duration),
+                "over_15min": sum(d > 900 for d in known_duration),
+                "unknown": len(videos) - len(known_duration),
+            },
+            "unknown_duration_count_in_accepted_sample": len(videos) - len(known_duration),
+            "excluded_unavailable_or_unknown_duration_count": None,
+            "sample_semantics": "sampled upload videos per subscribed channel"
+            if "subscriptions" in sources
+            else "bounded authorized video sample",
+            "timestamp_basis": "playlist item added_at only; no inferred like or watch dates",
+        }
+        if time_basis == "published":
+            dated = {v.id: v.published_at for v in videos if v.published_at}
+            output["timestamp_basis"] = "video publication; never like/watch time"
+        elif time_basis == "snapshot":
+            dated = {}
+            output["timestamp_basis"] = "snapshot observations unavailable; insufficient history"
+        output["trends"] = {
+            "status": "available" if dated else "insufficient_history",
+            "month_counts_utc": dict(
+                sorted(Counter(value.astimezone(UTC).strftime("%Y-%m") for value in dated.values()).items())
+            ),
+            "basis": output["timestamp_basis"],
+            "unknown_dates": len(videos) - len(dated),
+        }
+        if split:
+            known = [v.model_copy(update={"added_at": dated[v.id]}) for v in videos if v.id in dated]
+            groups = [[v for v in known if v.added_at < split], [v for v in known if v.added_at >= split]]
+            output["period_comparison"] = {
+                "status": "available" if known else "insufficient_history",
+                "before": sum(v.added_at < split for v in known),
+                "on_or_after": sum(v.added_at >= split for v in known),
+                "unknown_dates": len(videos) - len(known),
+                "top_channels": [channel_counts(group) for group in groups],
+            }
+        if intervals:
+            groups = [
+                [v for v in videos if v.id in dated and start <= dated[v.id] < end]
+                for start, end in intervals
+            ]
+            counts = [len(group) for group in groups]
+            output["period_comparison"] = {
+                "status": "available" if dated else "insufficient_history",
+                "intervals": periods,
+                "boundaries": "[start,end)",
+                "counts": counts,
+                "absolute_change": counts[1] - counts[0],
+                "percentage_change": (counts[1] - counts[0]) * 100 / counts[0] if counts[0] else None,
+                "top_channels": [channel_counts(group) for group in groups],
+                "top_categories": [Counter(v.category for v in group).most_common() for group in groups],
+                "unknown_dates": len(videos) - len(dated),
+                "coverage_warning": "Same bounded retrieval; counts are not population estimates or watch activity",
+            }
+        return output
+
+    @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
         self.derived()
         if not 1 <= len(title) <= 150:

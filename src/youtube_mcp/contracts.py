@@ -11,3 +11,25 @@ class ChannelCount(TypedDict):
     channel_id: str
     channel_title: str
     video_count: int
+
+
+class LibraryAnalysis(TypedDict):
+    sample_size: int
+    sources: list[str]
+    provenance: dict[str, list[str]]
+    coverage: str
+    bounded_sample: bool
+    source_coverage: dict[str, dict[str, Any]]
+    subscription_channel_count: int | None
+    top_channels: list[ChannelCount]
+    top_categories: list[tuple[str, int]]
+    mean_duration_seconds: float | None
+    median_duration_seconds: float | int | None
+    known_duration_count: int
+    duration_bins: dict[str, int]
+    unknown_duration_count_in_accepted_sample: int
+    excluded_unavailable_or_unknown_duration_count: int | None
+    sample_semantics: str
+    timestamp_basis: str
+    trends: dict[str, Any]
+    period_comparison: NotRequired[PeriodComparison]
