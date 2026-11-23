@@ -67,6 +67,13 @@ def test_preview_strict_bounds_and_unknown_language(service):
     assert "create" not in service.provider.calls
 
 
+def test_no_approval_no_write(service):
+    p = service.propose_playlist(constraints())
+    with pytest.raises(ValueError):
+        service.create_playlist(p["id"])
+    assert "create" not in service.provider.calls
+
+
 @pytest.mark.parametrize("mutation", ["expiry", "account", "title"])
 def test_approval_bound_to_frozen_preview(service, mutation):
     p = service.propose_playlist(constraints())

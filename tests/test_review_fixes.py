@@ -17,6 +17,14 @@ def service():
     return Service(FakeProvider(), Store(":memory:"))
 
 
+def proposal_with_test_consent(service):
+    proposal = service.propose_playlist(
+        Constraints(topic="python", total_seconds=1000, max_video_seconds=600, language="en")
+    )
+    service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+    return proposal
+
+
 def test_channel_identity_collisions_consistent_across_periods(service):
     service.provider.data = service.provider.data[:4]
     for video, letter in zip(service.provider.data, ["a", "b", "a", "c"]):
@@ -42,6 +50,51 @@ def test_channel_identity_collisions_consistent_across_periods(service):
     reversed_report = service.analyze_library("playlist", "PLsynthetic01", periods=periods)
     assert reversed_report["top_channels"] == expected
     assert reversed_report["period_comparison"]["top_channels"] == report["period_comparison"]["top_channels"]
+
+
+@pytest.mark.parametrize("code", ["PROPOSAL_EXPIRED", "STALE_PROPOSAL", "ACCOUNT_MISMATCH"])
+def test_typed_approval_codes_are_independent_of_message_words(code):
+    from youtube_mcp.errors import DomainError
+
+    assert error_code(DomainError(code, "approval expired changed another account")) == code
+
+
+@pytest.mark.parametrize(
+    "mutation,expected",
+    [
+        ("expired", "PROPOSAL_EXPIRED"),
+        ("title", "STALE_PROPOSAL"),
+        ("consent_hash", "STALE_PROPOSAL"),
+        ("missing_hash", "STALE_PROPOSAL"),
+        ("account", "ACCOUNT_MISMATCH"),
+        ("mode", "ACCOUNT_MISMATCH"),
+        ("metadata", "STALE_PROPOSAL"),
+    ],
+)
+def test_precise_approval_failure_codes_and_zero_writes(service, mutation, expected):
+    proposal = proposal_with_test_consent(service)
+    if mutation == "expired":
+        proposal["expires"] = time.time() - 1
+        proposal["hash"] = service.digest(proposal)
+        service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+    elif mutation == "title":
+        proposal["title"] = "Changed after preview"
+    elif mutation == "consent_hash":
+        service.store.put("approval", proposal["id"], {"hash": "different-preview"})
+    elif mutation == "missing_hash":
+        del proposal["hash"]
+    elif mutation == "account":
+        service.provider.account = "different-synthetic-account"
+    elif mutation == "mode":
+        proposal["provider_mode"] = "live"
+    elif mutation == "metadata":
+        service.provider.data[0].duration_seconds += 1
+    service.store.put("proposal", proposal["id"], proposal)
+    with pytest.raises(ValueError) as error:
+        service.create_playlist(proposal["id"])
+    assert not {"create", "insert"} & set(service.provider.calls)
+    assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+    assert error_code(error.value) == expected
 
 
 @pytest.mark.parametrize(

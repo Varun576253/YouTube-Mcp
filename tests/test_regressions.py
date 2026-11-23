@@ -68,6 +68,15 @@ def test_minimum_fill_refused_without_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_rejected_proposal_cannot_write(service):
+    p = preview(service)
+    consent(service, p)
+    service.store.put("rejection", p["id"], {"account": "synthetic-account"})
+    with pytest.raises(ValueError, match="rejected"):
+        service.create_playlist(p["id"])
+    assert "create" not in service.provider.calls
+
+
 def test_seed_proposal_and_invalid_title(service):
     p = preview(service, topic="", seed_reference="demo0000000")
     assert p["videos"]
