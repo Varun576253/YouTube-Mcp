@@ -316,6 +316,17 @@ class LiveProvider:
         except ValueError:
             return None
 
+    def verify_identity(self, expected=None):
+        rows = self._request("channels", {"part": "id", "mine": "true"}).get("items", [])
+        if len(rows) != 1:
+            raise ProviderError("youtubeSignupRequired")
+        identity = rows[0]["id"]
+        if expected and identity != expected:
+            raise ProviderError(
+                "Authenticated channel changed; reauthorize the selected profile", "AUTH_REQUIRED"
+            )
+        return identity
+
     def uploads(self, channel_id):
         rows = self._request("channels", {"part": "contentDetails", "id": channel_id}).get("items", [])
         if not rows:
