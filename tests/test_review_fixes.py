@@ -132,6 +132,22 @@ def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
     assert error_code(error.value) == expected
 
 
+def test_stale_approval_domain_response_code(service):
+    import json
+
+    proposal = proposal_with_test_consent(service)
+    service.store.put("approval", proposal["id"], {"hash": "different-preview"})
+
+    @domain_response(service)
+    def execute():
+        return service.create_playlist(proposal["id"])
+
+    with pytest.raises(ToolError) as error:
+        execute()
+    assert "create" not in service.provider.calls
+    assert json.loads(str(error.value))["error"]["code"] == "STALE_PROPOSAL"
+
+
 @pytest.mark.parametrize("field,value", [("account", "another-account"), ("provider_mode", "live")])
 def test_explicit_consent_scope_cannot_cross_owner_or_mode(service, field, value):
     proposal = proposal_with_test_consent(service)

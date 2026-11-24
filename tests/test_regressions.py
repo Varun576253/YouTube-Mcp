@@ -68,6 +68,27 @@ def test_minimum_fill_refused_without_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_replay_after_expiry_and_consumed_approval(service):
+    p = preview(service)
+    consent(service, p)
+    operation = service.create_playlist(p["id"], "client-operation-1")
+    assert operation["status"] == "complete"
+    assert service.store.get("approval", p["id"])["consumed_at"]
+    p["expires"] = 0
+    service.store.put("proposal", p["id"], p)
+    assert service.create_playlist(p["id"], "client-operation-1") == operation
+    assert service.provider.calls.count("create") == 1
+
+
+def test_second_operation_cannot_reuse_approval(service):
+    p = preview(service)
+    consent(service, p)
+    service.create_playlist(p["id"], "one")
+    with pytest.raises(ValueError, match="consumed"):
+        service.create_playlist(p["id"], "two")
+    assert service.provider.calls.count("create") == 1
+
+
 def test_rejected_proposal_cannot_write(service):
     p = preview(service)
     consent(service, p)
