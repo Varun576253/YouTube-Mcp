@@ -33,3 +33,13 @@ class LibraryAnalysis(TypedDict):
     timestamp_basis: str
     trends: dict[str, Any]
     period_comparison: NotRequired[PeriodComparison]
+
+
+class AnalysisResponse(TypedDict):
+    schema_version: Literal["1.1"]
+    request_id: str
+    status: Literal["ok", "partial"]
+    data: LibraryAnalysis
+    warnings: list[str]
+    provenance: dict[str, Any]
+    quota: dict[str, Any]
