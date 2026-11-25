@@ -428,3 +428,82 @@ class Service:
             if time.time() - record.get("started_at", 0) >= 60:
                 record["status"] = "needs_reconciliation"
         return record
+
+    @budgeted
+    def create_playlist(self, proposal_id, operation_id=None):
+        if self.provider.live:
+            raise ValueError(
+                "Live commits disabled until verified account binding and release gates complete"
+            )
+        operation_id = operation_id or proposal_id
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", operation_id):
+            raise ValueError("Invalid operation identifier")
+        try:
+            existing = self.owned_record("operation", operation_id)
+        except ValueError as error:
+            if str(error) != "Unknown record":
+                raise
+        else:
+            if existing.get("proposal_id", existing["id"]) != proposal_id:
+                raise ValueError("Operation identifier already bound to another proposal")
+            return existing
+        proposal = self.owned_record("proposal", proposal_id)
+        try:
+            approval = self.store.get("approval", proposal_id)
+        except ValueError:
+            raise DomainError("APPROVAL_REQUIRED", "Approval required for this exact proposal") from None
+        if time.time() >= proposal["expires"]:
+            raise DomainError("PROPOSAL_EXPIRED", "Proposal expired; generate a fresh preview")
+        if self.digest(proposal) != proposal.get("hash") or approval.get("hash") != proposal.get("hash"):
+            raise DomainError("STALE_PROPOSAL", "Proposal or approval hash changed; generate a fresh preview")
+        self.reserve(general=2 + 50 * (1 + len(proposal["videos"])))
+        refreshed = self.provider.videos([v["id"] for v in proposal["videos"]])
+        current = {v.id: v.model_dump(mode="json") for v in refreshed}
+        if any(current.get(v["id"]) != v for v in proposal["videos"]):
+            raise DomainError(
+                "STALE_PROPOSAL", "Video metadata/access changed; generate and approve a new preview"
+            )
+        operation = {
+            "id": operation_id,
+            "proposal_id": proposal_id,
+            "account": self.provider.account,
+            "provider_mode": "live" if self.provider.live else "synthetic",
+            "status": "creating",
+            "playlist_id": None,
+            "inserted": [],
+            "attempted_video": None,
+            "pending_video_ids": [v["id"] for v in proposal["videos"]],
+            "failed_or_ambiguous_video_ids": [],
+            "playlist_url": None,
+            "synthetic_reference": None,
+            "started_at": time.time(),
+        }
+        # Claim proposal atomically across MCP processes before any write.
+        self.store.claim_operation(proposal_id, operation, proposal["hash"])
+        try:
+            operation["playlist_id"] = self.provider.create(proposal["title"])
+            if self.provider.live:
+                operation["playlist_url"] = (
+                    "https://www.youtube.com/playlist?list=" + operation["playlist_id"]
+                )
+            else:
+                operation["synthetic_reference"] = "synthetic://playlist/" + operation["playlist_id"]
+            self.store.put("operation", operation_id, operation)
+            for video in proposal["videos"]:
+                if time.time() - operation["started_at"] >= 60:
+                    raise TimeoutError("Operation time bound reached")
+                operation["attempted_video"] = video["id"]
+                self.store.put("operation", operation_id, operation)
+                self.provider.insert(operation["playlist_id"], video["id"])
+                operation["inserted"].append(video["id"])
+                operation["pending_video_ids"].remove(video["id"])
+                operation["attempted_video"] = None
+                self.store.put("operation", operation_id, operation)
+            operation["status"] = "complete"
+        except Exception:  # noqa: BLE001 - any uncertain write must stop without retry
+            operation["status"] = "needs_reconciliation"
+            if operation["attempted_video"]:
+                operation["failed_or_ambiguous_video_ids"] = [operation["attempted_video"]]
+            operation["message"] = "Partial or ambiguous write. Inspect account manually; no automatic retry."
+        self.store.put("operation", operation_id, operation)
+        return operation
