@@ -47,6 +47,37 @@ def find_similar_channels(reference: Reference, limit: Limit = 10) -> dict:
     return service.find_similar_channels(reference, limit)
 
 
+@mcp.tool()
+@domain_response(service)
+def recommend_videos(
+    source: Source | Annotated[list[Source], Field(min_length=1, max_length=3)] = "likes",
+    playlist_id: Identifier | None = None,
+    limit: Limit = 10,
+    include_known: bool = False,
+) -> dict:
+    """Recommend from authorized likes, subscriptions or an accessible supplied playlist."""
+    return service.recommend_videos(source, playlist_id, limit, include_known)
+
+
+@mcp.tool()
+@domain_response(service)
+def analyze_library(
+    source: Source | Annotated[list[Source], Field(min_length=1, max_length=3)] = "likes",
+    playlist_id: Identifier | None = None,
+    split_at: Annotated[str, Field(max_length=100)] | None = None,
+    time_basis: Literal["playlist_added", "published", "snapshot"] = "playlist_added",
+    periods: Annotated[list[Period], Field(min_length=2, max_length=2)] | None = None,
+) -> AnalysisResponse:
+    """Analyze bounded metadata using explicit playlist-added/publication time; never like/watch time."""
+    return service.analyze_library(
+        source,
+        playlist_id,
+        split_at,
+        time_basis,
+        [p.model_dump(mode="json") for p in periods] if periods else None,
+    )
+
+
 @mcp.resource("youtube://server/capabilities")
 def capabilities() -> str:
     return json.dumps(
