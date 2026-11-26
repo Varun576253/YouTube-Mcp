@@ -119,3 +119,45 @@ def test_auth_missing_file_and_insecure_store(terminal, monkeypatch):
     monkeypatch.setattr(cli.keyring, "get_keyring", lambda: object())
     with pytest.raises(SystemExit):
         invoke(["auth", "--client-secrets", "outside.json"])
+
+
+@pytest.mark.parametrize(
+    "exception,code",
+    [
+        (ValueError("policy gate"), "POLICY_GATED"),
+        (ValueError("quota budget"), "QUOTA_EXCEEDED"),
+        (ValueError("expired"), "PROPOSAL_EXPIRED"),
+        (ValueError("approval"), "APPROVAL_REQUIRED"),
+        (ValueError("another account"), "ACCOUNT_MISMATCH"),
+        (ValueError("unavailable"), "NOT_FOUND_OR_INACCESSIBLE"),
+        (ValueError("No candidates"), "CONSTRAINT_UNSATISFIED"),
+        (ValueError("changed"), "STALE_PROPOSAL"),
+        (TimeoutError("time"), "TIMEOUT"),
+        (ProviderError("rateLimitExceeded"), "RATE_LIMITED"),
+    ],
+)
+def test_stable_errors_and_redaction(exception, code, caplog):
+    s = Service(FakeProvider(), Store(":memory:"))
+    assert error_code(exception) == code
+
+    @domain_response(s)
+    def failure():
+        raise exception
+
+    with pytest.raises(ToolError) as result:
+        failure()
+    assert json.loads(str(result.value))["error"]["code"] == code
+    assert "synthetic-account" not in caplog.text
+
+
+def test_unexpected_exception_does_not_leak():
+    s = Service(FakeProvider(), Store(":memory:"))
+
+    @domain_response(s)
+    def failure():
+        raise RuntimeError("SENSITIVE PROVIDER BODY")
+
+    with pytest.raises(ToolError) as result:
+        failure()
+    assert "SENSITIVE" not in str(result.value)
+    assert json.loads(str(result.value))["error"]["code"] == "INTERNAL_ERROR"
