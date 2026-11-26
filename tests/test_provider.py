@@ -47,3 +47,21 @@ def test_refresh_success_once_and_persist(monkeypatch, api):
     p.videos(["demo0000000"])
     p.videos(["demo0000000"])
     assert calls == ["refresh"] and len(saved) == 1
+
+
+def test_auth_revocation_purges_only_own_cached_data(api):
+    import time
+
+    from youtube_mcp.service import Service
+    from youtube_mcp.store import Store
+
+    store = Store(":memory:")
+    store.put("cache", "own", {"account": "fixture-account", "expires": time.time() + 100, "value": "own"})
+    store.put("cache", "other", {"account": "another", "expires": time.time() + 100, "value": "other"})
+    service = Service(
+        api(lambda r: httpx.Response(401, json={"error": {"errors": [{"reason": "authError"}]}})), store
+    )
+    with pytest.raises(ProviderError):
+        service.get_video("demo0000000")
+    assert store.cached("own") is None
+    assert store.cached("other") == "other"

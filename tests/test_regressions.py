@@ -68,6 +68,18 @@ def test_minimum_fill_refused_without_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_delete_only_selected_account(service):
+    p = preview(service)
+    consent(service, p)
+    service.store.put(
+        "cache", "another", {"account": "other", "expires": time.time() + 100, "value": "retained"}
+    )
+    service.store.delete_user_data("synthetic-account")
+    with pytest.raises(ValueError):
+        service.store.get("approval", p["id"])
+    assert service.store.cached("another") == "retained"
+
+
 def test_replay_after_expiry_and_consumed_approval(service):
     p = preview(service)
     consent(service, p)

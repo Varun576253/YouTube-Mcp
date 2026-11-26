@@ -92,6 +92,19 @@ class Store:
         return json.loads(row[0])
 
     @serialized
+    def delete_user_data(self, account=None):
+        if account is None:  # test / explicitly dedicated single-profile database
+            self.db.execute("DELETE FROM state")
+        else:
+            for kind, identifier, raw in self.db.execute("SELECT kind,id,data FROM state").fetchall():
+                value = json.loads(raw)
+                if value.get("account") == account:
+                    self.db.execute("DELETE FROM state WHERE kind=? AND id=?", (kind, identifier))
+                    if kind == "proposal":
+                        self.db.execute("DELETE FROM state WHERE kind='approval' AND id=?", (identifier,))
+        self.db.commit()
+
+    @serialized
     def reserve(self, costs, limits):
         day = self.day()
         identifier = str(uuid.uuid4())

@@ -96,6 +96,21 @@ def test_approval_bound_to_frozen_preview(service, mutation):
     assert "create" not in service.provider.calls
 
 
+def test_persistent_budget_and_delete(tmp_path):
+    path = str(tmp_path / "state.sqlite")
+    a = Store(path)
+    a.reserve({"general_units": 10}, {"general_units": 10})
+    b = Store(path)
+    with pytest.raises(ValueError):
+        b.reserve({"general_units": 1}, {"general_units": 10})
+    a.put("cache", "x", {"expires": time.time() - 1, "value": "old"})
+    assert a.cached("x") is None
+    a.put("proposal", "x", {})
+    a.delete_user_data()
+    with pytest.raises(ValueError):
+        a.get("proposal", "x")
+
+
 def test_owner_and_mode_scoping(service):
     p = service.propose_playlist(constraints())
     service.provider.account = "other-account"
