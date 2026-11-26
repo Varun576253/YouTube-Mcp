@@ -96,6 +96,14 @@ def test_approval_bound_to_frozen_preview(service, mutation):
     assert "create" not in service.provider.calls
 
 
+def test_success_and_idempotence(service):
+    p = service.propose_playlist(constraints())
+    approve(service, p)
+    assert service.create_playlist(p["id"])["status"] == "complete"
+    service.create_playlist(p["id"])
+    assert service.provider.calls.count("create") == 1
+
+
 def test_persistent_budget_and_delete(tmp_path):
     path = str(tmp_path / "state.sqlite")
     a = Store(path)
