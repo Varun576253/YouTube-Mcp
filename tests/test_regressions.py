@@ -46,6 +46,21 @@ def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
 
 
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"split_at": "2026-01-01"},
+        {"time_basis": "watch_time"},
+        {"periods": [{"start": "2026-01-01", "end": "2026-02-01"}] * 2},
+        {"periods": [{"start": "2026-01-01Z", "end": "2026-02-01Z"}]},
+    ],
+)
+def test_invalid_periods_zero_calls(service, kwargs):
+    with pytest.raises((ValueError, KeyError)):
+        service.analyze_library(**kwargs)
+    assert service.provider.calls == []
+
+
 def test_channel_source_sample_and_tie_order(service):
     rows = service.find_similar_channels("@demo")
     assert "uploads" in service.provider.calls

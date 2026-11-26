@@ -26,6 +26,12 @@ Limit = Annotated[int, Field(ge=1, le=20, strict=True)]
 Source = Literal["likes", "subscriptions", "playlist"]
 
 
+class Period(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start: AwareDatetime
+    end: AwareDatetime
+
+
 @mcp.tool()
 @domain_response(service)
 def get_video(reference: Reference) -> dict:
