@@ -141,3 +141,15 @@ def test_combined_sources_and_duration_bins(service):
         service.recommend_videos(["likes", "subscriptions"])[0]["library_provenance"]["unique_seed_videos"]
         == 4
     )
+
+
+def test_durable_operation_and_synthetic_link(service):
+    p = service.propose_playlist(constraints())
+    approve(service, p)
+    result = service.create_playlist(p["id"])
+    service.store.db.execute("DELETE FROM state WHERE kind='proposal'")
+    service.store.db.commit()
+    assert service.owned_record("operation", p["id"])["status"] == "complete"
+    assert result["playlist_url"] is None
+    assert result["synthetic_reference"].startswith("synthetic://")
+    assert result["pending_video_ids"] == []
