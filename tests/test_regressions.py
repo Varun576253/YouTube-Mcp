@@ -46,6 +46,24 @@ def test_unknown_duration_and_live_are_visible_but_not_selected(service):
     assert all(v["id"] not in {"demo0000000", "demo0000001"} for v in p["videos"])
 
 
+def test_period_half_open_zero_baseline_and_publication(service):
+    periods = [
+        {"start": "2026-01-01T00:00:00Z", "end": "2026-06-01T00:00:00Z"},
+        {"start": "2026-06-01T00:00:00Z", "end": "2026-07-01T00:00:00Z"},
+    ]
+    report = service.analyze_library("playlist", "PLsynthetic01", periods=periods)
+    assert report["period_comparison"]["counts"] == [0, 1]
+    assert report["period_comparison"]["percentage_change"] is None
+    assert report["period_comparison"]["absolute_change"] == 1
+    published = service.analyze_library("likes", split_at="2026-03-01T00:00:00Z", time_basis="published")
+    assert published["period_comparison"]["before"] == 2
+    assert "publication" in published["timestamp_basis"]
+    assert (
+        service.analyze_library(time_basis="snapshot", periods=periods)["period_comparison"]["status"]
+        == "insufficient_history"
+    )
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [

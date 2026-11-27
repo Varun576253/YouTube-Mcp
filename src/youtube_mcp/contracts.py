@@ -13,6 +13,21 @@ class ChannelCount(TypedDict):
     video_count: int
 
 
+class PeriodComparison(TypedDict):
+    status: Literal["available", "insufficient_history"]
+    unknown_dates: int
+    top_channels: list[list[ChannelCount]]
+    before: NotRequired[int]
+    on_or_after: NotRequired[int]
+    intervals: NotRequired[list[dict[str, str]]]
+    boundaries: NotRequired[str]
+    counts: NotRequired[list[int]]
+    absolute_change: NotRequired[int]
+    percentage_change: NotRequired[float | None]
+    top_categories: NotRequired[list[list[tuple[str, int]]]]
+    coverage_warning: NotRequired[str]
+
+
 class LibraryAnalysis(TypedDict):
     sample_size: int
     sources: list[str]
