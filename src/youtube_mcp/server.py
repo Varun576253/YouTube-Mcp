@@ -84,6 +84,29 @@ def analyze_library(
     )
 
 
+@mcp.tool()
+@domain_response(service)
+def propose_playlist(
+    constraints: Constraints, title: Annotated[str, Field(min_length=1, max_length=150)] = "Learning playlist"
+) -> dict:
+    """Preview only. Trusted human must approve frozen hash using separate local terminal."""
+    return service.propose_playlist(constraints, title)
+
+
+@mcp.tool()
+@domain_response(service)
+def create_playlist(proposal_id: Identifier, operation_id: Identifier | None = None) -> dict:
+    """Execute a previously human-approved proposal; never accepts an LLM confirmation boolean."""
+    return service.create_playlist(proposal_id, operation_id)
+
+
+@mcp.tool()
+@domain_response(service)
+def get_operation_status(operation_id: Identifier) -> dict:
+    """Read ledger for complete/partial/ambiguous writes; never retries writes."""
+    return service.owned_record("operation", operation_id)
+
+
 @mcp.resource("youtube://server/capabilities")
 def capabilities() -> str:
     return json.dumps(
@@ -112,6 +135,16 @@ def quota_status() -> str:
             "reset_at": service.store.reset_at(),
         }
     )
+
+
+@mcp.resource("youtube://proposals/{proposal_id}")
+def proposal_resource(proposal_id: str) -> str:
+    return json.dumps(service.owned_record("proposal", proposal_id))
+
+
+@mcp.resource("youtube://operations/{operation_id}")
+def operation_resource(operation_id: str) -> str:
+    return json.dumps(service.owned_record("operation", operation_id))
 
 
 def main():
