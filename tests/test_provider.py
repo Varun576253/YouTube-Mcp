@@ -58,6 +58,27 @@ def test_refresh_success_once_and_persist(monkeypatch, api):
     assert calls == ["refresh"] and len(saved) == 1
 
 
+def test_failed_attempt_charged_and_quota_stop_persistent(api):
+    from youtube_mcp.service import Service
+    from youtube_mcp.store import Store
+
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(403, json={"error": {"errors": [{"reason": "quotaExceeded"}]}})
+
+    store = Store(":memory:")
+    s = Service(api(handler), store)
+    with pytest.raises(ProviderError, match="quotaExceeded"):
+        s.get_video("demo0000000")
+    assert store.quota()["general_units"] == 1
+    assert store.held_quota() == {}
+    with pytest.raises(ValueError, match="Upstream quota"):
+        Service(api(handler), store).get_video("demo0000000")
+    assert len(requests) == 1
+
+
 @pytest.mark.parametrize(
     "status,body,code",
     [

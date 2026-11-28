@@ -66,6 +66,10 @@ class Store:
         )
 
     @serialized
+    def block_quota(self):
+        self.put("quota_stop", self.day(), {"reset_at": self.reset_at()})
+
+    @serialized
     def purge_expired(self):
         now = time.time()
         for kind, identifier, data in self.db.execute(
