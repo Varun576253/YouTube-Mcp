@@ -52,6 +52,18 @@ def test_channel_identity_collisions_consistent_across_periods(service):
     assert reversed_report["period_comparison"]["top_channels"] == report["period_comparison"]["top_channels"]
 
 
+def test_split_and_empty_history_use_channel_record_shape(service):
+    report = service.analyze_library("playlist", "PLsynthetic01", split_at="2026-07-01T00:00:00Z")
+    first, second = report["period_comparison"]["top_channels"]
+    assert sum(row["video_count"] for row in first) == 1
+    assert sum(row["video_count"] for row in second) == 3
+    assert all(set(row) == {"channel_id", "channel_title", "video_count"} for row in first + second)
+    empty = service.analyze_library("likes", split_at="2026-07-01T00:00:00Z")
+    assert empty["period_comparison"]["top_channels"] == [[], []]
+    service.provider.data = []
+    assert service.analyze_library()["top_channels"] == []
+
+
 @pytest.mark.parametrize("code", ["PROPOSAL_EXPIRED", "STALE_PROPOSAL", "ACCOUNT_MISMATCH"])
 def test_typed_approval_codes_are_independent_of_message_words(code):
     from youtube_mcp.errors import DomainError

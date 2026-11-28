@@ -150,6 +150,19 @@ def test_seed_proposal_and_invalid_title(service):
         service.propose_playlist(Constraints(topic="python", total_seconds=500, max_video_seconds=300), "")
 
 
+def test_overlap_periods_and_nonzero_baseline(service):
+    periods = [
+        {"start": "2026-06-01T00:00:00Z", "end": "2026-08-01T00:00:00Z"},
+        {"start": "2026-07-01T00:00:00Z", "end": "2026-09-01T00:00:00Z"},
+    ]
+    with pytest.raises(ValueError, match="nonoverlapping"):
+        service.analyze_library(periods=periods)
+    periods[0]["end"] = periods[1]["start"]
+    report = service.analyze_library("playlist", "PLsynthetic01", periods=periods)
+    assert report["period_comparison"]["percentage_change"] == 100
+    assert report["trends"]["month_counts_utc"]["2026-06"] == 1
+
+
 def test_store_preserves_existing_parent_permissions(tmp_path):
     import os
     import stat
