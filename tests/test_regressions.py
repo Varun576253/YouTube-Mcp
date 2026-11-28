@@ -163,6 +163,20 @@ def test_overlap_periods_and_nonzero_baseline(service):
     assert report["trends"]["month_counts_utc"]["2026-06"] == 1
 
 
+def test_create_failure_before_playlist_id_is_durable(service):
+    p = preview(service)
+    consent(service, p)
+
+    def fail(title):
+        raise TimeoutError("uncertain creation")
+
+    service.provider.create = fail
+    result = service.create_playlist(p["id"])
+    assert result["status"] == "needs_reconciliation" and result["playlist_id"] is None
+    assert result["failed_or_ambiguous_video_ids"] == []
+    assert service.create_playlist(p["id"]) == result
+
+
 def test_store_preserves_existing_parent_permissions(tmp_path):
     import os
     import stat
