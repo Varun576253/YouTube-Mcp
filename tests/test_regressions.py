@@ -101,6 +101,16 @@ def test_minimum_fill_refused_without_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_cache_is_profile_scoped_and_has_no_second_charge(service):
+    first = service.get_video("demo0000000")
+    usage = service.store.quota()
+    assert service.get_video("demo0000000")["cache"] == "hit"
+    assert service.store.quota() == usage
+    assert first["expires_at"] > first["fetched_at"]
+    service.provider.account = "another"
+    assert "cache" not in service.get_video("demo0000000")
+
+
 def test_delete_only_selected_account(service):
     p = preview(service)
     consent(service, p)

@@ -165,6 +165,16 @@ class Store:
         return dict(self.db.execute("SELECT bucket,used FROM quota_usage WHERE day=?", (self.day(),)))
 
     @serialized
+    def cached(self, key):
+        try:
+            entry = self.get("cache", key)
+            if entry["expires"] > time.time():
+                return entry["value"]
+        except ValueError:
+            pass
+        return None
+
+    @serialized
     def claim_operation(self, identifier, operation, expected_hash):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
