@@ -161,3 +161,27 @@ def test_unexpected_exception_does_not_leak():
         failure()
     assert "SENSITIVE" not in str(result.value)
     assert json.loads(str(result.value))["error"]["code"] == "INTERNAL_ERROR"
+
+
+def test_server_envelopes_and_resources(monkeypatch, tmp_path):
+    monkeypatch.setenv("YOUTUBE_MCP_DB", str(tmp_path / "server.sqlite"))
+    monkeypatch.setenv("YOUTUBE_MCP_LIVE", "0")
+    from youtube_mcp import server
+
+    server = importlib.reload(server)
+    assert server.get_video("demo0000000")["data"]["video"]["url"].startswith("https://")
+    assert server.find_similar_videos("demo0000000")["data"]
+    assert server.find_similar_channels("@demo")["data"]
+    assert server.recommend_videos()["data"]
+    assert server.analyze_library()["data"]["sample_size"] == 4
+    p = server.propose_playlist(Constraints(topic="python", total_seconds=1000, max_video_seconds=600))[
+        "data"
+    ]
+    server.service.store.put("approval", p["id"], {"hash": p["hash"]})
+    operation = server.create_playlist(p["id"])["data"]
+    assert operation["status"] == "complete"
+    assert server.get_operation_status(p["id"])["data"]["inserted"]
+    assert json.loads(server.capabilities())["watch_history"] is False
+    assert json.loads(server.quota_status())["used"]
+    assert json.loads(server.proposal_resource(p["id"]))["hash"] == p["hash"]
+    assert json.loads(server.operation_resource(p["id"]))["id"] == p["id"]
