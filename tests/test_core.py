@@ -25,6 +25,13 @@ def approve(s, p):
 
 
 @pytest.mark.parametrize(
+    "ref", ["demo0000000", "https://youtu.be/demo0000000", "https://www.youtube.com/watch?v=demo0000000"]
+)
+def test_video_reference(ref):
+    assert video_id(ref) == "demo0000000"
+
+
+@pytest.mark.parametrize(
     "ref",
     [
         "http://youtu.be/demo0000000",
@@ -173,3 +180,10 @@ def test_durable_operation_and_synthetic_link(service):
     assert result["playlist_url"] is None
     assert result["synthetic_reference"].startswith("synthetic://")
     assert result["pending_video_ids"] == []
+
+
+def test_no_dates_and_duplicate_rank(service):
+    result = service.analyze_library("likes", split_at="2026-01-01T00:00:00Z")
+    assert result["period_comparison"]["status"] == "insufficient_history"
+    assert result["excluded_unavailable_or_unknown_duration_count"] is None
+    assert len(rank("python", service.provider.data * 2)) == len(service.provider.data)
