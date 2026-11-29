@@ -104,6 +104,26 @@ def test_success_and_idempotence(service):
     assert service.provider.calls.count("create") == 1
 
 
+@pytest.mark.parametrize("workflow", ["preview", "recommend", "similar", "analyze"])
+def test_entire_workflow_rejected_before_api(service, workflow):
+    service.limits = {"general_units": 0, "search_calls": 0}
+    with pytest.raises(ValueError, match="before any provider"):
+        {
+            "preview": lambda: service.propose_playlist(constraints()),
+            "recommend": service.recommend_videos,
+            "similar": lambda: service.find_similar_videos("demo0000000"),
+            "analyze": service.analyze_library,
+        }[workflow]()
+    assert service.provider.calls == []
+
+
+def test_live_derived_policy_gate():
+    service = Service(LiveProvider("not-authorized"), Store(":memory:"))
+    with pytest.raises(ValueError, match="policy"):
+        service.find_similar_videos("demo0000000")
+    assert service.store.quota() == {}
+
+
 def test_persistent_budget_and_delete(tmp_path):
     path = str(tmp_path / "state.sqlite")
     a = Store(path)

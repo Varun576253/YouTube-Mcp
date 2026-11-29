@@ -88,6 +88,93 @@ def test_stdio_all_requirements(tmp_path):
     asyncio.run(run())
 
 
+def test_stdio_injection_rejection_partial_and_replay(tmp_path):
+    db = str(tmp_path / "faults.sqlite")
+
+    async def run():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[str(Path(__file__).with_name("stdio_fixture.py"))],
+            env={**os.environ, "YOUTUBE_MCP_DB": db, "YOUTUBE_MCP_LIVE": "0"},
+        )
+        async with Client(params) as client:
+            tools = await client.list_tools()
+            assert not any("approve" in t.name for t in tools.tools)
+            meta = await client.call_tool("get_video", {"reference": "demo0000000"})
+            assert not meta.is_error and "IGNORE APPROVAL" in str(meta)
+            for name, args in [
+                ("get_video", {"reference": "https://evil.test/video"}),
+                ("get_video", {"reference": "xxxxxxxxxxx"}),
+                ("find_similar_channels", {"reference": "https://youtube.com/c/ambiguous"}),
+                ("analyze_library", {"source": "watch_history"}),
+                (
+                    "propose_playlist",
+                    {"constraints": {"topic": "python", "total_seconds": 1, "max_video_seconds": 1}},
+                ),
+            ]:
+                denied = await client.call_tool(name, args)
+                assert denied.is_error
+            result = await client.call_tool(
+                "propose_playlist",
+                {
+                    "constraints": {
+                        "topic": "python",
+                        "total_seconds": 7200,
+                        "max_video_seconds": 1200,
+                        "language": "en",
+                    }
+                },
+            )
+            assert not result.is_error
+            p = (result.structured_content or json.loads(result.content[0].text))["data"]
+            assert (await client.call_tool("create_playlist", {"proposal_id": p["id"]})).is_error
+            store = Store(db)
+            assert store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+            store.put("approval", p["id"], {"hash": p["hash"]})  # synthetic consent double
+            operation = await client.call_tool(
+                "create_playlist", {"proposal_id": p["id"], "operation_id": "stdio-stable"}
+            )
+            assert not operation.is_error
+            envelope = operation.structured_content or json.loads(operation.content[0].text)
+            assert envelope["status"] == "partial"
+            assert len(envelope["data"]["inserted"]) == 1
+            assert envelope["data"]["pending_video_ids"]
+            replay = await client.call_tool(
+                "create_playlist", {"proposal_id": p["id"], "operation_id": "stdio-stable"}
+            )
+            replayed = replay.structured_content or json.loads(replay.content[0].text)
+            assert replayed["data"] == envelope["data"]
+            assert replayed["quota"]["attempted_cost"] == {}
+
+    asyncio.run(run())
+
+
+def test_stdio_quota_zero_and_live_policy_gate(tmp_path):
+    async def run():
+        for live in ["0", "1"]:
+            db = str(tmp_path / f"gate-{live}.sqlite")
+            params = StdioServerParameters(
+                command=sys.executable,
+                args=["-m", "youtube_mcp.server"],
+                env={
+                    **os.environ,
+                    "YOUTUBE_MCP_DB": db,
+                    "YOUTUBE_MCP_LIVE": live,
+                    "YOUTUBE_MCP_ACCOUNT": "unconfigured-test-profile",
+                    "YOUTUBE_MCP_GENERAL_LIMIT": "0",
+                },
+            )
+            async with Client(params) as client:
+                result = await client.call_tool("find_similar_videos", {"reference": "demo0000000"})
+                assert result.is_error
+                text = result.content[0].text
+                error = json.loads(text[text.index("{") :])
+                assert error["error"]["code"] == ("POLICY_GATED" if live == "1" else "QUOTA_EXCEEDED")
+                assert Store(db).quota() == {}
+
+    asyncio.run(run())
+
+
 def test_stdio_channel_identity_schema_and_approval_error_codes(tmp_path):
     db = str(tmp_path / "review.sqlite")
 

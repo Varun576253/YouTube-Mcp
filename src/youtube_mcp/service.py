@@ -61,6 +61,12 @@ class Service:
         ):
             raise ValueError("Quota costs must be positive integers")
 
+    def derived(self):
+        if self.provider.live:
+            raise ValueError(
+                "LIVE derived analytics gated: resolve developer policy III.E.4.h before release"
+            )
+
     def reserve(self, general=0, search=0):
         factor = max(self.cost_map["read_unit"], (self.cost_map["write_unit"] + 49) // 50)
         self.reservation.set(
