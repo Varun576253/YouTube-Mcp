@@ -111,6 +111,21 @@ def test_success_and_idempotence(service):
     assert service.provider.calls.count("create") == 1
 
 
+def test_ambiguous_write_never_retried(service):
+    p = service.propose_playlist(constraints())
+    approve(service, p)
+
+    def fail(*args):
+        raise ProviderError("rateLimitExceeded")
+
+    service.provider.insert = fail
+    result = service.create_playlist(p["id"])
+    assert result["status"] == "needs_reconciliation"
+    assert result["attempted_video"]
+    assert service.create_playlist(p["id"]) == result
+    assert service.provider.calls.count("create") == 1
+
+
 @pytest.mark.parametrize("workflow", ["preview", "recommend", "similar", "analyze"])
 def test_entire_workflow_rejected_before_api(service, workflow):
     service.limits = {"general_units": 0, "search_calls": 0}
