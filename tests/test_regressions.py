@@ -202,6 +202,25 @@ def test_create_failure_before_playlist_id_is_durable(service):
     assert service.create_playlist(p["id"]) == result
 
 
+def test_crash_intent_requires_reconciliation_without_replay(service):
+    operation = {
+        "id": "crashed",
+        "proposal_id": "lost-preview",
+        "account": "synthetic-account",
+        "provider_mode": "synthetic",
+        "status": "creating",
+        "started_at": time.time() - 61,
+        "playlist_id": None,
+        "inserted": [],
+        "attempted_video": "demo0000000",
+    }
+    service.store.put("operation", "crashed", operation)
+    result = service.create_playlist("lost-preview", "crashed")
+    assert result["status"] == "needs_reconciliation"
+    assert "Inspect the account" in result["message"]
+    assert service.provider.calls == []
+
+
 def test_store_preserves_existing_parent_permissions(tmp_path):
     import os
     import stat
