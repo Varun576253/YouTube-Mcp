@@ -52,6 +52,17 @@ def test_channel_identity_collisions_consistent_across_periods(service):
     assert reversed_report["period_comparison"]["top_channels"] == report["period_comparison"]["top_channels"]
 
 
+def test_channel_title_selection_is_deterministic_for_one_identity(service):
+    service.provider.data = service.provider.data[:2]
+    for video, title in zip(service.provider.data, ["Z title", "A title"]):
+        video.channel_id = "UC" + "a" * 22
+        video.channel_title = title
+    report = service.analyze_library()
+    assert report["top_channels"] == [
+        {"channel_id": "UC" + "a" * 22, "channel_title": "A title", "video_count": 2}
+    ]
+
+
 def test_split_and_empty_history_use_channel_record_shape(service):
     report = service.analyze_library("playlist", "PLsynthetic01", split_at="2026-07-01T00:00:00Z")
     first, second = report["period_comparison"]["top_channels"]

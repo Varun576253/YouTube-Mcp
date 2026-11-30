@@ -153,6 +153,21 @@ def test_rejected_proposal_cannot_write(service):
     assert "create" not in service.provider.calls
 
 
+@pytest.mark.parametrize(
+    "ref",
+    ["https://attacker@youtube.com/watch?v=demo0000000", "https://youtube.com:8443/watch?v=demo0000000"],
+)
+def test_credential_or_port_urls_rejected(ref):
+    with pytest.raises(ValueError):
+        video_id(ref)
+
+
+def test_custom_channel_url_rejected(service):
+    with pytest.raises(ValueError):
+        channel_ref("https://youtube.com/c/ambiguous")
+    assert service.provider.calls == []
+
+
 def test_seed_proposal_and_invalid_title(service):
     p = preview(service, topic="", seed_reference="demo0000000")
     assert p["videos"]
