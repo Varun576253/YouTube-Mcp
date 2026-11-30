@@ -27,6 +27,33 @@ def api(monkeypatch):
     return lambda handler: LiveProvider("fixture-account", httpx.MockTransport(handler))
 
 
+def test_official_video_adapter(api):
+    def handler(request):
+        assert request.url.host == "www.googleapis.com"
+        assert request.url.path == "/youtube/v3/videos"
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "id": "demo0000000",
+                        "snippet": {
+                            "title": "Example",
+                            "channelId": "UC" + "a" * 22,
+                            "channelTitle": "Demo",
+                            "publishedAt": "2026-01-01T00:00:00Z",
+                        },
+                        "contentDetails": {"duration": "PT5M"},
+                    }
+                ]
+            },
+        )
+
+    rows = api(handler).videos(["demo0000000"])
+    assert rows[0].duration_seconds == 300
+    assert rows[0].tags == []
+
+
 @pytest.mark.parametrize(
     "reason", ["quotaExceeded", "youtubeSignupRequired", "rateLimitExceeded", "forbidden", "authError"]
 )
@@ -34,6 +61,18 @@ def test_structured_errors(api, reason):
     p = api(lambda r: httpx.Response(403, json={"error": {"errors": [{"reason": reason}]}}))
     with pytest.raises(ProviderError, match=reason):
         p.videos(["demo0000000"])
+
+
+def test_private_deleted_and_bounded_pages(api):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"items": [], "nextPageToken": "more"})
+
+    p = api(handler)
+    assert p.library("likes") == []
+    assert len(seen) == 2
 
 
 def test_refresh_success_once_and_persist(monkeypatch, api):
@@ -77,6 +116,76 @@ def test_failed_attempt_charged_and_quota_stop_persistent(api):
     with pytest.raises(ValueError, match="Upstream quota"):
         Service(api(handler), store).get_video("demo0000000")
     assert len(requests) == 1
+
+
+def test_uploads_subscriptions_and_playlist_mapping(api):
+    seen = []
+
+    def handler(request):
+        endpoint = request.url.path.rsplit("/", 1)[1]
+        seen.append(endpoint)
+        if endpoint == "subscriptions":
+            return httpx.Response(
+                200, json={"items": [{"snippet": {"resourceId": {"channelId": "UC" + "a" * 22}}}]}
+            )
+        if endpoint == "channels":
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "id": "UC" + "a" * 22,
+                            "snippet": {"title": "Demo"},
+                            "contentDetails": {"relatedPlaylists": {"uploads": "UUfixture"}},
+                        }
+                    ]
+                },
+            )
+        if endpoint == "playlistItems":
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "contentDetails": {"videoId": "demo0000000"},
+                            "snippet": {"publishedAt": "2026-06-01T00:00:00Z"},
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "id": "demo0000000",
+                        "snippet": {"title": "Demo", "channelId": "UC" + "a" * 22, "channelTitle": "Demo"},
+                        "contentDetails": {"duration": "PT0S"},
+                    }
+                ]
+            },
+        )
+
+    p = api(handler)
+    assert p.verify_identity("UC" + "a" * 22) == "UC" + "a" * 22
+    assert p.channel("forHandle", "@demo")["title"] == "Demo"
+    assert p.library("subscriptions")[0].duration_seconds is None
+    assert p.coverage.get()["subscriptions"]["subscribed_channels"] == 1
+    assert p.library("playlist", "PLsynthetic01")[0].added_at.year == 2026
+    assert p.coverage.get()["playlist"]["pages"] == 1
+    with pytest.raises(ProviderError, match="changed"):
+        p.verify_identity("other")
+    p.insert("PLsynthetic01", "demo0000000")
+    assert "playlistItems" in seen
+
+
+def test_channel_missing_and_empty_uploads(api):
+    p = api(lambda r: httpx.Response(200, json={"items": []}))
+    assert p.uploads("UC" + "a" * 22) == []
+    with pytest.raises(ProviderError, match="Channel unavailable"):
+        p.channel("forHandle", "@absent")
+    with pytest.raises(ProviderError, match="youtubeSignupRequired"):
+        p.verify_identity()
 
 
 @pytest.mark.parametrize(
