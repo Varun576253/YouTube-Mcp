@@ -168,6 +168,33 @@ def test_custom_channel_url_rejected(service):
     assert service.provider.calls == []
 
 
+@pytest.mark.parametrize(
+    "method,args",
+    [
+        ("find_similar_videos", ("demo0000000", 0)),
+        ("find_similar_videos", ("xxxxxxxxxxx",)),
+        ("find_similar_channels", ("@demo", 21)),
+        ("recommend_videos", ("likes", None, 21)),
+        ("analyze_library", ([],)),
+        ("analyze_library", (["likes", "likes"],)),
+        ("analyze_library", ("playlist", "bad")),
+    ],
+)
+def test_invalid_workflow_inputs(service, method, args):
+    with pytest.raises(ValueError):
+        getattr(service, method)(*args)
+
+
+def test_empty_library_and_no_candidates(service):
+    service.provider.data = []
+    assert service.recommend_videos() == []
+    assert service.analyze_library()["mean_duration_seconds"] is None
+    with pytest.raises(ValueError, match="No candidates"):
+        preview(service)
+    with pytest.raises(ValueError):
+        preview(service, topic="", seed_reference="xxxxxxxxxxx")
+
+
 def test_seed_proposal_and_invalid_title(service):
     p = preview(service, topic="", seed_reference="demo0000000")
     assert p["videos"]
