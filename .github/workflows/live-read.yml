@@ -1,0 +1,31 @@
+name: Quota-limited live metadata read
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: youtube-live-read
+  cancel-in-progress: false
+jobs:
+  read-only-smoke:
+    # Dedicated operator-owned runner with OS keyring; never run PR code here.
+    if: github.event_name != 'pull_request' && vars.LIVE_READ_ENABLED == 'yes'
+    runs-on: [self-hosted, youtube-read-vault]
+    environment: live-read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install --no-deps -e .
+      - name: At most five daily general units and zero searches or writes
+        run: python scripts/live_smoke.py
+        env:
+          YOUTUBE_MCP_LIVE_READ_AUTHORIZED: 'yes'
+          YOUTUBE_MCP_ACCOUNT: ${{ vars.SMOKE_ACCOUNT }}
+          YOUTUBE_MCP_SMOKE_VIDEO: ${{ vars.SMOKE_VIDEO }}
+          YOUTUBE_MCP_DB: ${{ vars.SMOKE_LEDGER_PATH }}
