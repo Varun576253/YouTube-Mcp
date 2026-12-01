@@ -215,6 +215,19 @@ def test_overlap_periods_and_nonzero_baseline(service):
     assert report["trends"]["month_counts_utc"]["2026-06"] == 1
 
 
+def test_operation_collision_and_cross_account(service):
+    p = preview(service)
+    consent(service, p)
+    service.create_playlist(p["id"], "stable")
+    with pytest.raises(ValueError, match="another proposal"):
+        service.create_playlist("different", "stable")
+    service.provider.account = "other"
+    with pytest.raises(ValueError, match="another account"):
+        service.create_playlist(p["id"], "stable")
+    with pytest.raises(ValueError, match="identifier"):
+        service.create_playlist(p["id"], "bad/identifier")
+
+
 def test_create_failure_before_playlist_id_is_durable(service):
     p = preview(service)
     consent(service, p)
