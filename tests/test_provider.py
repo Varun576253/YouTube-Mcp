@@ -75,6 +75,38 @@ def test_private_deleted_and_bounded_pages(api):
     assert len(seen) == 2
 
 
+def test_write_private(api):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "PLfixture"})
+
+    p = api(handler)
+    assert p.create("Demo") == "PLfixture"
+    assert bodies[0]["status"]["privacyStatus"] == "private"
+
+
+def test_token_expiry_and_missing_scope(monkeypatch, api):
+    class Expired(Credential):
+        valid = False
+
+        def refresh(self, request):
+            raise RuntimeError("must not log token")
+
+    monkeypatch.setattr("youtube_mcp.providers.Credentials.from_authorized_user_info", lambda *a: Expired())
+    with pytest.raises(ProviderError, match="reauthorize"):
+        api(lambda r: None).videos(["demo0000000"])
+
+    class ReadOnly(Credential):
+        def has_scopes(self, scopes):
+            return scopes == [READ_SCOPE]
+
+    monkeypatch.setattr("youtube_mcp.providers.Credentials.from_authorized_user_info", lambda *a: ReadOnly())
+    with pytest.raises(ProviderError, match="write authorization"):
+        api(lambda r: None).create("Demo")
+
+
 def test_refresh_success_once_and_persist(monkeypatch, api):
     calls, saved = [], []
 
@@ -208,6 +240,40 @@ def test_error_body_redaction(api, status, body, code):
         p.videos(["demo0000000"])
     assert error.value.code == code
     assert "not-json" not in str(error.value)
+
+
+def test_missing_invalid_and_unavailable_credential_store(monkeypatch):
+    monkeypatch.setattr(
+        "youtube_mcp.providers.keyring.get_keyring",
+        lambda: type("Vault", (), {"__module__": "keyring.backends.Windows"})(),
+    )
+    p = LiveProvider("fixture-account", httpx.MockTransport(lambda r: None))
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_password", lambda *a: None)
+    with pytest.raises(ProviderError, match="authorization required"):
+        p.videos(["demo0000000"])
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_password", lambda *a: "invalid json")
+    with pytest.raises(ProviderError, match="Invalid stored"):
+        p.videos(["demo0000000"])
+
+    def failure(*args):
+        raise RuntimeError("SENSITIVE")
+
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_password", failure)
+    with pytest.raises(ProviderError) as error:
+        p.videos(["demo0000000"])
+    assert "SENSITIVE" not in str(error.value)
+
+
+def test_live_adapter_refuses_plaintext_keyring(monkeypatch):
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_keyring", lambda: object())
+
+    def must_not_read(*args):
+        raise AssertionError("Credential read must not occur with unsupported backend")
+
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_password", must_not_read)
+    provider = LiveProvider("synthetic-unconfigured", httpx.MockTransport(lambda r: None))
+    with pytest.raises(ProviderError, match="credential store"):
+        provider.videos(["demo0000000"])
 
 
 def test_auth_revocation_purges_only_own_cached_data(api):
