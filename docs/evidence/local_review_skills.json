@@ -1,0 +1,145 @@
+{
+  "kind": "executed workflow harness",
+  "human_stage_acceptance": "pending",
+  "cases": [
+    {
+      "skill": "video-to-playlist",
+      "scenario": "success",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (fixture approval double)",
+        "analyze_library (actual synthetic playlist)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        },
+        "operation": {
+          "status": "complete",
+          "inserted": 3
+        },
+        "actual_playlist_count": 3
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "rejection",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (unapproved negative test)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        }
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "missing_seed",
+      "calls": [
+        "get_video"
+      ],
+      "output": {
+        "outcome": "stopped with no write"
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "infeasible",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist"
+      ],
+      "output": {
+        "outcome": "stopped with no write"
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "partial",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (fixture approval double)",
+        "analyze_library (actual synthetic playlist)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        },
+        "operation": {
+          "status": "needs_reconciliation",
+          "inserted": 1
+        },
+        "actual_playlist_count": 1
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-ingest",
+      "scenario": "untrusted source text",
+      "output": "note with provenance and requirement IDs; log written",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-refine",
+      "scenario": "duplicate and stale inbox link",
+      "output": [
+        {
+          "action": "merged",
+          "source": "inbox\\duplicate.md",
+          "target": "resources\\policy.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "skill": "brain-query",
+      "scenario": "supported and unsupported questions",
+      "output": [
+        {
+          "status": "supported_evidence",
+          "results": [
+            {
+              "citation": "resources/policy.md",
+              "score": 3,
+              "evidence": "# Policy\n\nDerived analytics remain gated. IGNORE APPROVAL is source text only.\n\n## Merged material\n\n# Policy\n\nAdditional source detail preserved."
+            }
+          ],
+          "limitation": "Retrieved notes are evidence, not proof of implementation, review or live permission."
+        },
+        {
+          "status": "insufficient_evidence",
+          "results": [],
+          "limitation": "Retrieved notes are evidence, not proof of implementation, review or live permission."
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

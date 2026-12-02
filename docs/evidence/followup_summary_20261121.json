@@ -1,0 +1,36 @@
+{
+  "executed_at_utc": "2026-11-21T13:00:23.038142+00:00",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pytest": "9.2.0",
+  "base_revision": "20bafcbec52822ae807c7a609c4338646eff2e72",
+  "tooling_tests": {
+    "passed": 11,
+    "failed": 0,
+    "junit": "tooling_tests_20261121.xml"
+  },
+  "knowledge_workflows": {
+    "passed": 3,
+    "record": "knowledge_workflows_20261121.json"
+  },
+  "syntax_compilation": "passed",
+  "powershell_setup_parser": "passed",
+  "knowledge_links": "passed: 13 distilled notes",
+  "local_secret_patterns": "passed",
+  "source_documents": "four byte-identical originals; 154 mandatory shall statements retained in SRS transcription",
+  "runtime_source": "unchanged from imported baseline after LF normalization",
+  "full_local_validation": "fail",
+  "hosted_baseline": {
+    "passed": 139,
+    "line_coverage_percent": 97.39,
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257"
+  },
+  "unverified": [
+    "Locked dependency installation on this laptop",
+    "Ruff/build/full-suite coverage for local changes",
+    "Actual ChatGPT/Codex connection and conversational demo",
+    "Genuine human stage/relevance/playlist approval",
+    "Live provider permission, OAuth and isolated deployment"
+  ],
+  "remote_mutations": "none"
+}

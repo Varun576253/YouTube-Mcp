@@ -1,0 +1,104 @@
+{
+  "executed_at_utc": "2026-11-21T15:38:36.087093+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "interpreter": "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "pytest": "9.2.0",
+  "base_revision": "20bafcbec52822ae807c7a609c4338646eff2e72",
+  "inputs": [
+    {
+      "name": "Project_1_YouTube_MCP.pdf",
+      "sha256": "d22caeb410bc7317eaf556f542efb5e8f83cecc8fd18cc545ea700705e6a8321",
+      "preserved_copy_matches": true
+    },
+    {
+      "name": "SDLC_and_Workflow.pdf",
+      "sha256": "73e4a2b371af1f753b6df038b363a197ba81c6967113a91f4fa1c5eb38cc574c",
+      "preserved_copy_matches": true
+    },
+    {
+      "name": "MegaKnight_YouTube_MCP_Final_SRS.docx",
+      "sha256": "dbfba2188691d5fa657a65e1cf20502d7241f8add341f4239461623fb77002eb",
+      "preserved_copy_matches": true
+    },
+    {
+      "name": "YouTube_MCP_Developer_Handover.docx",
+      "sha256": "a9a44b90c6a48239f73eb4453a295cb1393f56e17f030984a394749c5f374d39",
+      "preserved_copy_matches": true
+    }
+  ],
+  "srs_alignment": {
+    "identifiers_checked": 72,
+    "missing": []
+  },
+  "defect": "DEF-21: JSON surrogate-pair escapes made emoji paths invalid in generated TOML; retain UTF-8 characters instead.",
+  "regression_before_fix": {
+    "failed": 1,
+    "passed": 2,
+    "error": "TOMLDecodeError: Escaped character is not a Unicode scalar value"
+  },
+  "tooling_after_fix": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "junit": "resumed_tooling_fixed_20261121.xml"
+  },
+  "syntax_files_parsed": 35,
+  "dependency_install": {
+    "status": "blocked",
+    "observed_dns_error": "socket.gaierror: [Errno 11001] getaddrinfo failed for pypi.org",
+    "pip_exit_code": 1,
+    "lockfile_changed": false
+  },
+  "hosted_ci_rechecked": {
+    "head_sha": "20bafcbec52822ae807c7a609c4338646eff2e72",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257"
+  },
+  "not_verified": [
+    "Full local locked-environment build/lint/tests/coverage",
+    "Conversational MCP demonstration",
+    "Genuine human stage and playlist approval",
+    "Live provider policy/OAuth/deployment"
+  ],
+  "commits_or_pushes": "none",
+  "live_api_calls_or_approvals": "none",
+  "initial_checks_before_report_saved": [
+    {
+      "command": [
+        "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 1,
+      "output": "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\docs\\followup_20261121.md: broken evidence/resumption_20261121.json\nC:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\docs\\validation.md: broken evidence/resumption_20261121.json"
+    },
+    {
+      "command": [
+        "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "output": "Secret pattern scan passed: 127 text files. This is not a full entropy/history scan; CI also uses gitleaks."
+    }
+  ],
+  "initial_check_note": "The knowledge check ran before this newly linked report existed. Rechecked after saving the report.",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "output": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links."
+    },
+    {
+      "command": [
+        "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "output": "Secret pattern scan passed: 128 text files. This is not a full entropy/history scan; CI also uses gitleaks."
+    }
+  ]
+}

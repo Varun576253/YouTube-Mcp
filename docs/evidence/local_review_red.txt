@@ -1,0 +1,345 @@
+FF.FF....FFFFFF                                                          [100%]
+================================== FAILURES ===================================
+_________ test_channel_identity_collisions_consistent_across_periods __________
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBC60890>
+
+    def test_channel_identity_collisions_consistent_across_periods(service):
+        service.provider.data = service.provider.data[:4]
+        for video, letter in zip(service.provider.data, ["a", "b", "a", "c"]):
+            video.channel_id = "UC" + letter * 22
+            video.channel_title = "Shared display name"
+        periods = [
+            {"start": "2026-06-01T00:00:00Z", "end": "2026-08-01T00:00:00Z"},
+            {"start": "2026-08-01T00:00:00Z", "end": "2026-10-01T00:00:00Z"},
+        ]
+        report = service.analyze_library(["likes", "playlist"], "PLsynthetic01", periods=periods)
+        expected = [
+            {"channel_id": "UC" + letter * 22, "channel_title": "Shared display name", "video_count": count}
+            for letter, count in [("a", 2), ("b", 1), ("c", 1)]
+        ]
+        assert report["sample_size"] == 4  # Combined-source duplicates must not inflate counts.
+>       assert report["top_channels"] == expected
+E       AssertionError: assert [('Shared display name', 4)] == [{'channel_id...eo_count': 1}]
+E         
+E         At index 0 diff: ('Shared display name', 4) != {'channel_id': 'UCaaaaaaaaaaaaaaaaaaaaaa', 'channel_title': 'Shared display name', 'video_count': 2}
+E         Right contains 2 more items, first extra item: {'channel_id': 'UCbbbbbbbbbbbbbbbbbbbbbb', 'channel_title': 'Shared display name', 'video_count': 1}
+E         Use -v to get more diff
+
+tests\test_review_fixes.py:43: AssertionError
+_______ test_channel_title_selection_is_deterministic_for_one_identity ________
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBC63F20>
+
+    def test_channel_title_selection_is_deterministic_for_one_identity(service):
+        service.provider.data = service.provider.data[:2]
+        for video, title in zip(service.provider.data, ["Z title", "A title"]):
+            video.channel_id = "UC" + "a" * 22
+            video.channel_title = title
+        report = service.analyze_library()
+>       assert report["top_channels"] == [
+            {"channel_id": "UC" + "a" * 22, "channel_title": "A title", "video_count": 2}
+        ]
+E       AssertionError: assert [('Z title', ...'A title', 1)] == [{'channel_id...eo_count': 2}]
+E         
+E         At index 0 diff: ('Z title', 1) != {'channel_id': 'UCaaaaaaaaaaaaaaaaaaaaaa', 'channel_title': 'A title', 'video_count': 2}
+E         Left contains one more item: ('A title', 1)
+E         Use -v to get more diff
+
+tests\test_review_fixes.py:61: AssertionError
+__ test_precise_approval_failure_codes_and_zero_writes[title-STALE_PROPOSAL] __
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBEDD6A0>
+mutation = 'title', expected = 'STALE_PROPOSAL'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("metadata", "STALE_PROPOSAL")],
+    )
+    def test_precise_approval_failure_codes_and_zero_writes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Changed after preview"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "different-preview"})
+        elif mutation == "account":
+            service.provider.account = "different-synthetic-account"
+        elif mutation == "mode":
+            proposal["provider_mode"] = "live"
+        elif mutation == "metadata":
+            service.provider.data[0].duration_seconds += 1
+        service.store.put("proposal", proposal["id"], proposal)
+        with pytest.raises(ValueError) as error:
+            service.create_playlist(proposal["id"])
+        assert not {"create", "insert"} & set(service.provider.calls)
+        assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+>       assert error_code(error.value) == expected
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'STALE_PROPOSAL'
+E         
+E         - STALE_PROPOSAL
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:93: AssertionError
+_ test_precise_approval_failure_codes_and_zero_writes[consent_hash-STALE_PROPOSAL] _
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBEDE630>
+mutation = 'consent_hash', expected = 'STALE_PROPOSAL'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("metadata", "STALE_PROPOSAL")],
+    )
+    def test_precise_approval_failure_codes_and_zero_writes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Changed after preview"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "different-preview"})
+        elif mutation == "account":
+            service.provider.account = "different-synthetic-account"
+        elif mutation == "mode":
+            proposal["provider_mode"] = "live"
+        elif mutation == "metadata":
+            service.provider.data[0].duration_seconds += 1
+        service.store.put("proposal", proposal["id"], proposal)
+        with pytest.raises(ValueError) as error:
+            service.create_playlist(proposal["id"])
+        assert not {"create", "insert"} & set(service.provider.calls)
+        assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+>       assert error_code(error.value) == expected
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'STALE_PROPOSAL'
+E         
+E         - STALE_PROPOSAL
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:93: AssertionError
+_____ test_atomic_claim_rechecks_with_precise_codes[title-STALE_PROPOSAL] _____
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBEDFA40>
+mutation = 'title', expected = 'STALE_PROPOSAL'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("consumed", "APPROVAL_REQUIRED")],
+    )
+    def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        operation = {"id": "atomic-test", "account": service.provider.account, "provider_mode": "synthetic"}
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Concurrent change after validation"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "changed"})
+        elif mutation == "account":
+            operation["account"] = "other-account"
+        elif mutation == "mode":
+            operation["provider_mode"] = "live"
+        elif mutation == "consumed":
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"], "consumed_at": time.time()})
+        service.store.put("proposal", proposal["id"], proposal)
+        with pytest.raises(ValueError) as error:
+            service.store.claim_operation(proposal["id"], operation, proposal["hash"])
+        assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+>       assert error_code(error.value) == expected
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'STALE_PROPOSAL'
+E         
+E         - STALE_PROPOSAL
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:123: AssertionError
+_ test_atomic_claim_rechecks_with_precise_codes[consent_hash-STALE_PROPOSAL] __
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBEDC170>
+mutation = 'consent_hash', expected = 'STALE_PROPOSAL'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("consumed", "APPROVAL_REQUIRED")],
+    )
+    def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        operation = {"id": "atomic-test", "account": service.provider.account, "provider_mode": "synthetic"}
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Concurrent change after validation"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "changed"})
+        elif mutation == "account":
+            operation["account"] = "other-account"
+        elif mutation == "mode":
+            operation["provider_mode"] = "live"
+        elif mutation == "consumed":
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"], "consumed_at": time.time()})
+        service.store.put("proposal", proposal["id"], proposal)
+        with pytest.raises(ValueError) as error:
+            service.store.claim_operation(proposal["id"], operation, proposal["hash"])
+        assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+>       assert error_code(error.value) == expected
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'STALE_PROPOSAL'
+E         
+E         - STALE_PROPOSAL
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:123: AssertionError
+___ test_atomic_claim_rechecks_with_precise_codes[account-ACCOUNT_MISMATCH] ___
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBEDE360>
+mutation = 'account', expected = 'ACCOUNT_MISMATCH'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("consumed", "APPROVAL_REQUIRED")],
+    )
+    def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        operation = {"id": "atomic-test", "account": service.provider.account, "provider_mode": "synthetic"}
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Concurrent change after validation"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "changed"})
+        elif mutation == "account":
+            operation["account"] = "other-account"
+        elif mutation == "mode":
+            operation["provider_mode"] = "live"
+        elif mutation == "consumed":
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"], "consumed_at": time.time()})
+        service.store.put("proposal", proposal["id"], proposal)
+>       with pytest.raises(ValueError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_review_fixes.py:120: Failed
+____ test_atomic_claim_rechecks_with_precise_codes[mode-ACCOUNT_MISMATCH] _____
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBC63D70>
+mutation = 'mode', expected = 'ACCOUNT_MISMATCH'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("consumed", "APPROVAL_REQUIRED")],
+    )
+    def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        operation = {"id": "atomic-test", "account": service.provider.account, "provider_mode": "synthetic"}
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Concurrent change after validation"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "changed"})
+        elif mutation == "account":
+            operation["account"] = "other-account"
+        elif mutation == "mode":
+            operation["provider_mode"] = "live"
+        elif mutation == "consumed":
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"], "consumed_at": time.time()})
+        service.store.put("proposal", proposal["id"], proposal)
+>       with pytest.raises(ValueError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_review_fixes.py:120: Failed
+__ test_atomic_claim_rechecks_with_precise_codes[consumed-APPROVAL_REQUIRED] __
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBED0650>
+mutation = 'consumed', expected = 'APPROVAL_REQUIRED'
+
+    @pytest.mark.parametrize(
+        "mutation,expected",
+        [("expired", "PROPOSAL_EXPIRED"), ("title", "STALE_PROPOSAL"),
+         ("consent_hash", "STALE_PROPOSAL"), ("account", "ACCOUNT_MISMATCH"),
+         ("mode", "ACCOUNT_MISMATCH"), ("consumed", "APPROVAL_REQUIRED")],
+    )
+    def test_atomic_claim_rechecks_with_precise_codes(service, mutation, expected):
+        proposal = proposal_with_test_consent(service)
+        operation = {"id": "atomic-test", "account": service.provider.account, "provider_mode": "synthetic"}
+        if mutation == "expired":
+            proposal["expires"] = time.time() - 1
+            proposal["hash"] = service.digest(proposal)
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"]})
+        elif mutation == "title":
+            proposal["title"] = "Concurrent change after validation"
+        elif mutation == "consent_hash":
+            service.store.put("approval", proposal["id"], {"hash": "changed"})
+        elif mutation == "account":
+            operation["account"] = "other-account"
+        elif mutation == "mode":
+            operation["provider_mode"] = "live"
+        elif mutation == "consumed":
+            service.store.put("approval", proposal["id"], {"hash": proposal["hash"], "consumed_at": time.time()})
+        service.store.put("proposal", proposal["id"], proposal)
+        with pytest.raises(ValueError) as error:
+            service.store.claim_operation(proposal["id"], operation, proposal["hash"])
+        assert service.store.db.execute("SELECT count(*) FROM state WHERE kind='operation'").fetchone()[0] == 0
+>       assert error_code(error.value) == expected
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'APPROVAL_REQUIRED'
+E         
+E         - APPROVAL_REQUIRED
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:123: AssertionError
+__________________ test_stale_approval_domain_response_code ___________________
+
+service = <youtube_mcp.service.Service object at 0x000001A9CBED3080>
+
+    def test_stale_approval_domain_response_code(service):
+        import json
+        proposal = proposal_with_test_consent(service)
+        service.store.put("approval", proposal["id"], {"hash": "different-preview"})
+        @domain_response(service)
+        def execute():
+            return service.create_playlist(proposal["id"])
+        with pytest.raises(ToolError) as error:
+            execute()
+        assert "create" not in service.provider.calls
+>       assert json.loads(str(error.value))["error"]["code"] == "STALE_PROPOSAL"
+E       AssertionError: assert 'PROPOSAL_EXPIRED' == 'STALE_PROPOSAL'
+E         
+E         - STALE_PROPOSAL
+E         + PROPOSAL_EXPIRED
+
+tests\test_review_fixes.py:136: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_review_fixes.py::test_channel_identity_collisions_consistent_across_periods
+FAILED tests/test_review_fixes.py::test_channel_title_selection_is_deterministic_for_one_identity
+FAILED tests/test_review_fixes.py::test_precise_approval_failure_codes_and_zero_writes[title-STALE_PROPOSAL]
+FAILED tests/test_review_fixes.py::test_precise_approval_failure_codes_and_zero_writes[consent_hash-STALE_PROPOSAL]
+FAILED tests/test_review_fixes.py::test_atomic_claim_rechecks_with_precise_codes[title-STALE_PROPOSAL]
+FAILED tests/test_review_fixes.py::test_atomic_claim_rechecks_with_precise_codes[consent_hash-STALE_PROPOSAL]
+FAILED tests/test_review_fixes.py::test_atomic_claim_rechecks_with_precise_codes[account-ACCOUNT_MISMATCH]
+FAILED tests/test_review_fixes.py::test_atomic_claim_rechecks_with_precise_codes[mode-ACCOUNT_MISMATCH]
+FAILED tests/test_review_fixes.py::test_atomic_claim_rechecks_with_precise_codes[consumed-APPROVAL_REQUIRED]
+FAILED tests/test_review_fixes.py::test_stale_approval_domain_response_code
+10 failed, 5 passed in 2.11s

@@ -1,0 +1,111 @@
+{
+  "verified_at_utc": "2026-11-21",
+  "revision": "20bafcbec52822ae807c7a609c4338646eff2e72",
+  "run_id": 44899467257,
+  "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257",
+  "conclusion": "success",
+  "started_at": "2026-11-21T11:30:57Z",
+  "completed_at": "2026-11-21T11:31:39Z",
+  "environment": {
+    "os": "Ubuntu 26.04",
+    "python": "3.12.16"
+  },
+  "tests": {
+    "passed": 139,
+    "seconds": 9.05,
+    "line_coverage_percent": 97.39
+  },
+  "skills": {
+    "scenarios": 8
+  },
+  "jobs": [
+    {
+      "id": 136832130421,
+      "name": "checks",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -r requirements.lock",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install --no-deps -e .",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run ruff check src tests scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run ruff format --check src tests scripts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pytest -q --cov=youtube_mcp --cov-branch --cov-report=json:tmp/coverage.json --cov-report=term-missing",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python scripts/check_coverage.py tmp/coverage.json",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python scripts/validate_repository.py",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python scripts/scan_secrets.py",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python scripts/evaluate_skills.py",
+          "conclusion": "success"
+        },
+        {
+          "name": "Scan committed secrets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "scope": "Hosted checks for unchanged main baseline only. Local follow-up changes have not been pushed or run in hosted CI.",
+  "selected_log_lines": [
+    "2026-11-21T11:31:22.1415629Z All checks passed!",
+    "2026-11-21T11:31:32.0494907Z 139 passed in 9.05s",
+    "2026-11-21T11:31:32.4515339Z models.py: 90.91% branch coverage",
+    "2026-11-21T11:31:32.4515972Z service.py: 97.54% branch coverage",
+    "2026-11-21T11:31:32.4516463Z store.py: 96.00% branch coverage",
+    "2026-11-21T11:31:32.4516849Z cli.py: 95.83% branch coverage",
+    "2026-11-21T11:31:32.4517369Z Overall: 97.39% line coverage; thresholds passed",
+    "2026-11-21T11:31:32.5115917Z Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.",
+    "2026-11-21T11:31:32.5601676Z Secret pattern scan passed: 106 text files. This is not a full entropy/history scan; CI also uses gitleaks.",
+    "2026-11-21T11:31:33.2445451Z Executed 8 skill workflow scenarios; results: docs/evidence/skill_evaluations.json"
+  ]
+}

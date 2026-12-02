@@ -1,0 +1,15 @@
+{
+  "status": "blocked",
+  "stdout": "before asyncio\n",
+  "stderr": "Timeout (0:00:03)!\nThread 0x0000803c (most recent call first):\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\socket.py\", line 295 in accept\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\socket.py\", line 627 in _fallback_socketpair\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\proactor_events.py\", line 787 in _make_self_pipe\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\proactor_events.py\", line 640 in __init__\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py\", line 316 in __init__\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py\", line 720 in new_event_loop\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py\", line 823 in new_event_loop\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\runners.py\", line 137 in _lazy_init\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\runners.py\", line 58 in __enter__\n  File \"C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\runners.py\", line 193 in run\n  File \"<string>\", line 1 in <module>\n",
+  "returncode": null,
+  "timeout_seconds": 5,
+  "executed_at_utc": "2026-11-21T16:08:10.449208+00:00",
+  "command": [
+    "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+    "-u",
+    "-c",
+    "import asyncio, faulthandler; faulthandler.dump_traceback_later(3); print(\"before asyncio\", flush=True); asyncio.run(asyncio.sleep(0)); print(\"asyncio ready\", flush=True)"
+  ],
+  "scope": "Standard-library asyncio diagnostic only; imports no application code and uses no credentials or YouTube API."
+}

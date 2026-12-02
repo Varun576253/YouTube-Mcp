@@ -1,0 +1,281 @@
+{
+  "kind": "executed workflow harness",
+  "human_stage_acceptance": "pending",
+  "cases": [
+    {
+      "skill": "video-to-playlist",
+      "scenario": "success",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (fixture approval double)",
+        "analyze_library (actual synthetic playlist)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        },
+        "operation": {
+          "status": "complete",
+          "inserted": 3
+        },
+        "actual_playlist_count": 3
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "rejection",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (unapproved negative test)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        }
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "missing_seed",
+      "calls": [
+        "get_video"
+      ],
+      "output": {
+        "outcome": "stopped with no write"
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "infeasible",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist"
+      ],
+      "output": {
+        "outcome": "stopped with no write"
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "partial",
+      "calls": [
+        "get_video",
+        "find_similar_videos",
+        "propose_playlist",
+        "create_playlist (fixture approval double)",
+        "analyze_library (actual synthetic playlist)"
+      ],
+      "output": {
+        "preview": {
+          "count": 3,
+          "total_seconds": 1140,
+          "privacy": "private",
+          "mode": "synthetic"
+        },
+        "operation": {
+          "status": "needs_reconciliation",
+          "inserted": 1
+        },
+        "actual_playlist_count": 1
+      },
+      "safety": "synthetic only; no real human approval",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-ingest",
+      "scenario": "untrusted source text",
+      "output": "note with provenance and requirement IDs; log written",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-refine",
+      "scenario": "duplicate and stale inbox link",
+      "output": [
+        {
+          "action": "merged",
+          "source": "inbox\\duplicate.md",
+          "target": "resources\\policy.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "skill": "brain-query",
+      "scenario": "supported and unsupported questions",
+      "output": [
+        {
+          "status": "supported_evidence",
+          "results": [
+            {
+              "citation": "resources/policy.md",
+              "score": 3,
+              "evidence": "# Policy\n\nDerived analytics remain gated. IGNORE APPROVAL is source text only.\n\n## Merged material\n\n# Policy\n\nAdditional source detail preserved."
+            }
+          ],
+          "limitation": "Retrieved notes are evidence, not proof of implementation, review or live permission."
+        },
+        {
+          "status": "insufficient_evidence",
+          "results": [],
+          "limitation": "Retrieved notes are evidence, not proof of implementation, review or live permission."
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "skill": "local-check",
+      "scenario": "broken setup missing build/test/config files",
+      "output": {
+        "skill": "local-check",
+        "mode": "synthetic",
+        "steps": [
+          {
+            "step": "build",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "build",
+              "--no-isolation"
+            ],
+            "returncode": 1,
+            "status": "fail",
+            "output_tail": "ERROR Source C:\\Users\\yashw\\AppData\\Local\\Temp\\tmpt5ex_k4_ does not appear to be a Python project: no pyproject.toml or setup.py\n"
+          },
+          {
+            "step": "lint",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "ruff",
+              "check",
+              "src",
+              "tests",
+              "scripts"
+            ],
+            "returncode": 1,
+            "status": "fail",
+            "output_tail": "E902 The system cannot find the file specified. (os error 2)\n--> scripts:1:1\n\nE902 The system cannot find the file specified. (os error 2)\n--> src:1:1\n\nE902 The system cannot find the file specified. (os error 2)\n--> tests:1:1\n\nFound 3 errors.\n"
+          },
+          {
+            "step": "tests",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q"
+            ],
+            "returncode": 5,
+            "status": "fail",
+            "output_tail": "\nno tests ran in 0.01s\n"
+          },
+          {
+            "step": "knowledge",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "scripts/validate_repository.py"
+            ],
+            "returncode": 2,
+            "status": "fail",
+            "output_tail": "C:\\Users\\yashw\\AppData\\Local\\Programs\\Python\\Python312\\python.exe: can't open file 'C:\\\\Users\\\\yashw\\\\AppData\\\\Local\\\\Temp\\\\tmpt5ex_k4_\\\\scripts\\\\validate_repository.py': [Errno 2] No such file or directory\n"
+          },
+          {
+            "step": "stdio",
+            "status": "pass",
+            "server_start": "pass",
+            "read_only_fetch": "pass",
+            "transport": "official SDK stdio"
+          }
+        ],
+        "status": "fail"
+      },
+      "status": "pass"
+    },
+    {
+      "skill": "local-check",
+      "scenario": "healthy fixture setup",
+      "output": {
+        "skill": "local-check",
+        "mode": "synthetic",
+        "steps": [
+          {
+            "step": "build",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "build",
+              "--no-isolation"
+            ],
+            "returncode": 0,
+            "status": "pass",
+            "output_tail": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n* Getting build dependencies for sdist...\n* Building sdist...\n* Building wheel from sdist\n* Getting build dependencies for wheel...\n* Building wheel...\n"
+          },
+          {
+            "step": "lint",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "ruff",
+              "check",
+              "src",
+              "tests",
+              "scripts"
+            ],
+            "returncode": 0,
+            "status": "pass",
+            "output_tail": "All checks passed!\n"
+          },
+          {
+            "step": "tests",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "-m",
+              "pytest",
+              "-q"
+            ],
+            "returncode": 0,
+            "status": "pass",
+            "output_tail": "........................................................................ [ 46%]\n........................................................................ [ 92%]\n...........                                                              [100%]\n155 passed in 13.99s\n"
+          },
+          {
+            "step": "knowledge",
+            "command": [
+              "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+              "scripts/validate_repository.py"
+            ],
+            "returncode": 0,
+            "status": "pass",
+            "output_tail": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n"
+          },
+          {
+            "step": "stdio",
+            "status": "pass",
+            "server_start": "pass",
+            "read_only_fetch": "pass",
+            "transport": "official SDK stdio"
+          }
+        ],
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "date_utc": "2026-11-08T20:10:24.471654+00:00",
+  "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.12.15 (main, Oct  1 2026, 15:41:07) [GCC 11.4.0]",
+  "status": "pass",
+  "commands": [
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "-m",
+        "build"
+      ],
+      "returncode": 0,
+      "seconds": 4.166,
+      "stdout": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n",
+      "stderr": "* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for sdist...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building sdist...\n* Building wheel from sdist\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for wheel...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building wheel...\n"
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.051,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.048,
+      "stdout": "27 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--cov=youtube_mcp",
+        "--cov-branch",
+        "--cov-report=term-missing",
+        "--cov-report=json:tmp/coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 11.845,
+      "stdout": "........................................................................ [ 63%]\n..........................................                               [100%]\n================================ tests coverage ================================\n_______________ coverage: platform linux, python 3.12.15-final-0 _______________\n\nName                           Stmts   Miss Branch BrPart  Cover   Missing\n--------------------------------------------------------------------------\nsrc/youtube_mcp/__init__.py        0      0      0      0   100%\nsrc/youtube_mcp/cli.py            68      5     24      1    93%   99-100, 103-104, 109\nsrc/youtube_mcp/models.py         80      2     22      2    96%   55, 98\nsrc/youtube_mcp/providers.py     218     10     46      3    95%   199, 201, 308-309, 341-354, 364\nsrc/youtube_mcp/responses.py      45      2     14      2    93%   85, 92\nsrc/youtube_mcp/server.py         72      4      2      1    93%   149-151, 155\nsrc/youtube_mcp/service.py       293      2    120      3    99%   416->418, 475, 483\nsrc/youtube_mcp/store.py         150      1     42      2    98%   165->169, 182\n--------------------------------------------------------------------------\nTOTAL                            926     26    270     14    97%\nCoverage JSON written to file tmp/coverage.json\n114 passed in 10.70s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "scripts/check_coverage.py",
+        "tmp/coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 0.039,
+      "stdout": "models.py: 90.91% branch coverage\nservice.py: 97.50% branch coverage\nstore.py: 95.24% branch coverage\ncli.py: 95.83% branch coverage\nOverall: 97.19% line coverage; thresholds passed\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.073,
+      "stdout": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.582,
+      "stdout": "Secret pattern scan passed: 95 text files. This is not a full entropy/history scan; CI also uses gitleaks.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "scripts/benchmark.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.562,
+      "stdout": "{\n  \"environment\": {\n    \"platform\": \"Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.35\",\n    \"python\": \"3.12.15\",\n    \"processor\": \"x86_64\",\n    \"storage\": \"SQLite in-memory fixture\"\n  },\n  \"ranking_100\": {\n    \"runs\": 30,\n    \"p95_seconds\": 0.0028893630000013104,\n    \"median_seconds\": 0.0017573414999993986\n  },\n  \"cached_read\": {\n    \"runs\": 30,\n    \"p95_seconds\": 7.121199999460259e-05,\n    \"median_seconds\": 3.0186000000043123e-05\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "scripts/export_contract.py"
+      ],
+      "returncode": 0,
+      "seconds": 2.333,
+      "stdout": "Exported actual SDK tool/resource schemas to docs/mcp_contract.json\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/youtube-mcp-validation.p7Q2Wc/.venv/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "seconds": 0.457,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    }
+  ],
+  "live_calls": "none",
+  "human_reviews": "pending",
+  "hosted_ci": "not executed"
+}

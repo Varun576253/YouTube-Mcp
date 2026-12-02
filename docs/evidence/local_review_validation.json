@@ -1,0 +1,200 @@
+{
+  "executed_at_utc": "2026-11-08T20:38:11.579933+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "Uncommitted local-review fixes; no new hosted CI or human acceptance",
+  "status": "pass",
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "build"
+      ],
+      "returncode": 0,
+      "seconds": 10.422,
+      "stdout": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n",
+      "stderr": "* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for sdist...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building sdist...\n* Building wheel from sdist\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for wheel...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building wheel...\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.032,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.047,
+      "stdout": "31 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\pytest.exe",
+        "-q"
+      ],
+      "returncode": 0,
+      "seconds": 15.406,
+      "stdout": "........................................................................ [ 51%]\n...................................................................      [100%]\n139 passed in 13.96s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.187,
+      "stdout": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "seconds": 1.485,
+      "stdout": "Secret pattern scan passed: 103 text files. This is not a full entropy/history scan; CI also uses gitleaks.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\pytest.exe",
+        "-q",
+        "--cov=youtube_mcp",
+        "--cov-branch",
+        "--cov-report=term-missing",
+        "--cov-report=json:tmp/local-review-coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 19.765,
+      "stdout": "........................................................................ [ 51%]\n...................................................................      [100%]\n=============================== tests coverage ================================\n______________ coverage: platform win32, python 3.12.14-final-0 _______________\n\nName                           Stmts   Miss Branch BrPart  Cover   Missing\n--------------------------------------------------------------------------\nsrc\\youtube_mcp\\__init__.py        0      0      0      0   100%\nsrc\\youtube_mcp\\cli.py            68      5     24      1    93%   99-100, 103-104, 109\nsrc\\youtube_mcp\\contracts.py      48      0      0      0   100%\nsrc\\youtube_mcp\\errors.py          4      0      0      0   100%\nsrc\\youtube_mcp\\models.py         80      2     22      2    96%   55, 98\nsrc\\youtube_mcp\\providers.py     218     10     46      3    95%   199, 201, 308-309, 341-354, 364\nsrc\\youtube_mcp\\responses.py      47      2     14      2    93%   87, 94\nsrc\\youtube_mcp\\server.py         73      4      2      1    93%   151-153, 157\nsrc\\youtube_mcp\\service.py       301      2    122      3    99%   434->436, 492, 500\nsrc\\youtube_mcp\\store.py         159      2     50      3    98%   41, 171->175, 188\n--------------------------------------------------------------------------\nTOTAL                            998     27    280     15    97%\nCoverage JSON written to file tmp/local-review-coverage.json\n139 passed in 18.15s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/check_coverage.py",
+        "tmp/local-review-coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 0.157,
+      "stdout": "models.py: 90.91% branch coverage\nservice.py: 97.54% branch coverage\nstore.py: 94.00% branch coverage\ncli.py: 95.83% branch coverage\nOverall: 97.29% line coverage; thresholds passed\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/evaluate_skills.py",
+        "--output",
+        "docs/evidence/local_review_skills.json"
+      ],
+      "returncode": 0,
+      "seconds": 2.062,
+      "stdout": "Executed 8 skill workflow scenarios; results: docs\\evidence\\local_review_skills.json\n",
+      "stderr": ""
+    }
+  ],
+  "package_inspection": {
+    "status": "pass",
+    "source_archive": "dist\\youtube_lab_mcp-0.2.0.tar.gz",
+    "verified_entries": [
+      "youtube_lab_mcp-0.2.0/PROJECT_STATUS.md",
+      "youtube_lab_mcp-0.2.0/src/youtube_mcp/contracts.py",
+      "youtube_lab_mcp-0.2.0/src/youtube_mcp/errors.py"
+    ],
+    "wheel_new_modules": "present",
+    "status_document_matches_working_copy": true
+  },
+  "test_first": {
+    "command": ".venv/Scripts/python.exe -m pytest tests/test_review_fixes.py -q",
+    "before_fix": "10 failed, 5 passed",
+    "initial_after_fix": "15 passed",
+    "evidence": "docs/evidence/local_review_red.txt"
+  },
+  "human_acceptance": {
+    "Requirements": "pending",
+    "Design": "pending",
+    "TestingCI": "pending",
+    "Review": "pending"
+  },
+  "live_mutations": "none",
+  "committed": false,
+  "post_documentation_checks": [
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "build"
+      ],
+      "returncode": 0,
+      "stdout": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n",
+      "stderr": "* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for sdist...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building sdist...\n* Building wheel from sdist\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for wheel...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building wheel...\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "stdout": "31 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "stdout": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "stdout": "Secret pattern scan passed: 105 text files. This is not a full entropy/history scan; CI also uses gitleaks.\n",
+      "stderr": ""
+    }
+  ],
+  "final_package_reinspection": {
+    "executed_at_utc": "2026-11-08T20:40:27.739233+00:00",
+    "status": "pass",
+    "current_status_document_matches_archive": true,
+    "new_source_and_wheel_modules_present": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "server": "youtube-intelligence-synthetic",
+  "enabled": true,
+  "mode": "synthetic",
+  "tool_count": 8,
+  "get_video": "pass",
+  "source": "Codex CLI registered configuration; official SDK performs the connection smoke test",
+  "limitation": "Not a conversational desktop-host demonstration; the current chat needs tool reload to expose newly configured tools. No approval or write performed."
+}

@@ -1,0 +1,55 @@
+{
+  "executed_at_utc": "2026-11-21T12:57:49.272246+00:00",
+  "mode": "offline knowledge operations",
+  "author": "Codex (AI)",
+  "human_review": "pending",
+  "status": "pass",
+  "cases": [
+    {
+      "skill": "brain-ingest",
+      "status": "pass",
+      "observed": "Note contains source, requirement IDs, AI authorship and a log entry; hostile text is data."
+    },
+    {
+      "skill": "brain-refine",
+      "status": "pass",
+      "observed": [
+        {
+          "action": "merged",
+          "source": "inbox\\duplicate.md",
+          "target": "resources\\policy.md"
+        }
+      ]
+    },
+    {
+      "skill": "brain-query",
+      "status": "pass",
+      "observed": "Supported question retrieves cited note; unsupported question returns insufficient_evidence."
+    }
+  ],
+  "repository_query": {
+    "status": "supported_evidence",
+    "results": [
+      {
+        "citation": "resources/07-approval.md",
+        "score": 2,
+        "evidence": "# Human approval\n\n## Insight and decision\nLLM confirmation is insufficient. Require frozen hash/account/expiry approval in isolated trusted human terminal; expose no approval tool.\n\n## Limit\nScoped local-baseline decision; verify mutable provider rules before live release.\n\n## Connections\n\n[[12-workflow]] and [[04-policy]]. Requirement and planned issue/PR mappings: [traceability](../../docs/traceability.md). Human review remains pending.\n\n## Local review refinement - 2026-11-09\n\nApproval failure classification is part of the server contract. Expiry is PROPOSAL_EXPIRED; changed proposal/consent hashes or approved metadata are STALE_PROPOSAL; account or provider-mode differences are ACCOUNT_MISMATCH. Missing/rejected/consumed consent is APPROVAL_REQUIRED. Explicit domain errors carry codes independently of wording; an atomic claim repeats scope/expiry/digest/consumption checks. Known owned operation IDs still return their ledger state without replay even after preview expiry. Test consent records are synthetic doubles, not human approval. See [local review](../../docs/local_review.md), [API 1.1](../../docs/api.md) and the pending human gate decisions."
+      },
+      {
+        "citation": "resources/01-scope.md",
+        "score": 1,
+        "evidence": "# Scope and libraries\n\n## Insight and decision\nFR1-5 cover similarity, recommendations, library analytics and constrained playlists; exclude unavailable watch history.\n\n## Limit\nScoped local-baseline decision; verify mutable provider rules before live release.\n\n## Connections\n\n[[12-workflow]] and [[04-policy]]. Requirement and planned issue/PR mappings: [traceability](../../docs/traceability.md). Human review remains pending."
+      },
+      {
+        "citation": "resources/02-official-api.md",
+        "score": 1,
+        "evidence": "# API boundary\n\n## Insight and decision\nOfficial API only; no related-video/channel endpoint. Never scrape.\n\n## Limit\nScoped local-baseline decision; verify mutable provider rules before live release.\n\n## Connections\n\n[[12-workflow]] and [[04-policy]]. Requirement and planned issue/PR mappings: [traceability](../../docs/traceability.md). Human review remains pending."
+      }
+    ],
+    "limitation": "Retrieved notes are evidence, not proof of implementation, review or live permission."
+  },
+  "limitations": [
+    "Not a conversational host demonstration.",
+    "Product skill and successful local-check require the locked MCP environment."
+  ]
+}

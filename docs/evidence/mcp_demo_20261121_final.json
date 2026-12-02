@@ -1,0 +1,1133 @@
+{
+  "executed_at_utc": "2026-11-21T16:11:08.182344+00:00",
+  "kind": "official SDK stdio client demonstration",
+  "mode": "synthetic",
+  "status": "pass",
+  "tools_discovered": [
+    "get_video",
+    "find_similar_videos",
+    "find_similar_channels",
+    "recommend_videos",
+    "analyze_library",
+    "propose_playlist",
+    "create_playlist",
+    "get_operation_status"
+  ],
+  "human_review": "pending; this is AI engineering evidence",
+  "approval": "none supplied",
+  "account_writes": 0,
+  "calls": [
+    {
+      "tool": "get_video",
+      "arguments": {
+        "reference": "demo0000000"
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "524c366b-f8ad-443a-adc2-3c5c4a04d08e",
+        "status": "ok",
+        "data": {
+          "video": {
+            "id": "demo0000000",
+            "title": "Python functions tutorial",
+            "description": "Synthetic academic fixture",
+            "channel_id": "UC0000000000000000000000",
+            "channel_title": "Demo channel 0",
+            "category": "28",
+            "duration_seconds": 300,
+            "language": "en",
+            "tags": [
+              "python",
+              "coding"
+            ],
+            "published_at": "2026-01-01T00:00:00Z",
+            "added_at": "2026-06-01T00:00:00Z",
+            "live_status": "none",
+            "url": "https://www.youtube.com/watch?v=demo0000000"
+          },
+          "summary_basis": "metadata-based fallback; captions are not fetched",
+          "summary": "Python functions tutorial: Synthetic academic fixture",
+          "fetched_at": 1795277467.6339116,
+          "expires_at": 1795363867.6339116,
+          "provenance": "synthetic fixture"
+        },
+        "warnings": [],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {}
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 1
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "find_similar_videos",
+      "arguments": {
+        "reference": "demo0000000",
+        "limit": 5
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "eaede502-e673-4dd4-b579-d7811589a661",
+        "status": "ok",
+        "data": [
+          {
+            "video": {
+              "id": "demo0000001",
+              "title": "Python data structures",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "category": "27",
+              "duration_seconds": 600,
+              "language": "en",
+              "tags": [
+                "python",
+                "coding"
+              ],
+              "published_at": "2026-02-01T00:00:00Z",
+              "added_at": "2026-07-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000001"
+            },
+            "score": 0.520251,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "coding",
+              "fixture",
+              "python",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations"
+          },
+          {
+            "video": {
+              "id": "demo0000003",
+              "title": "Python testing tutorial",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "category": "27",
+              "duration_seconds": 240,
+              "language": "en",
+              "tags": [
+                "python",
+                "testing"
+              ],
+              "published_at": "2026-04-01T00:00:00Z",
+              "added_at": "2026-09-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000003"
+            },
+            "score": 0.515377,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "fixture",
+              "python",
+              "synthetic",
+              "tutorial"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations"
+          },
+          {
+            "video": {
+              "id": "demo0000006",
+              "title": "Python Hindi lesson",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "category": "28",
+              "duration_seconds": 350,
+              "language": "hi",
+              "tags": [
+                "python"
+              ],
+              "published_at": "2026-01-01T00:00:00Z",
+              "added_at": "2026-08-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000006"
+            },
+            "score": 0.493423,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_28",
+              "fixture",
+              "python",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations"
+          },
+          {
+            "video": {
+              "id": "demo0000005",
+              "title": "Python advanced",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC2222222222222222222222",
+              "channel_title": "Demo channel 2",
+              "category": "27",
+              "duration_seconds": 1200,
+              "language": null,
+              "tags": [],
+              "published_at": "2026-06-01T00:00:00Z",
+              "added_at": "2026-07-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000005"
+            },
+            "score": 0.350896,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "fixture",
+              "python",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations"
+          },
+          {
+            "video": {
+              "id": "demo0000002",
+              "title": "Software testing basics",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC2222222222222222222222",
+              "channel_title": "Demo channel 2",
+              "category": "28",
+              "duration_seconds": 450,
+              "language": "en",
+              "tags": [
+                "testing"
+              ],
+              "published_at": "2026-03-01T00:00:00Z",
+              "added_at": "2026-08-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000002"
+            },
+            "score": 0.185206,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_28",
+              "fixture",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations"
+          }
+        ],
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "search": {
+              "pages": 2,
+              "items": 8,
+              "truncated": false,
+              "excluded_records": 0,
+              "basis": "synthetic fixture"
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 3,
+            "search_calls": 2
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "find_similar_channels",
+      "arguments": {
+        "reference": "@demo",
+        "limit": 5
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "4be591a1-4b36-4cd2-acac-44f1b41defd0",
+        "status": "ok",
+        "data": [
+          {
+            "channel_id": "UC2222222222222222222222",
+            "title": "Demo channel 2",
+            "score": 0.385249,
+            "sample_size": 2,
+            "url": "https://www.youtube.com/channel/UC2222222222222222222222",
+            "source_sample_size": 3,
+            "sampling_coverage": "at most 5 source uploads; candidates from at most 100 search videos",
+            "reason": "Mean TF-IDF similarity of observed candidate uploads against source channel text and uploads",
+            "low_evidence": false
+          },
+          {
+            "channel_id": "UC1111111111111111111111",
+            "title": "Demo channel 1",
+            "score": 0.309465,
+            "sample_size": 3,
+            "url": "https://www.youtube.com/channel/UC1111111111111111111111",
+            "source_sample_size": 3,
+            "sampling_coverage": "at most 5 source uploads; candidates from at most 100 search videos",
+            "reason": "Mean TF-IDF similarity of observed candidate uploads against source channel text and uploads",
+            "low_evidence": false
+          }
+        ],
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "search": {
+              "pages": 2,
+              "items": 8,
+              "truncated": false,
+              "excluded_records": 0,
+              "basis": "synthetic fixture"
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 6,
+            "search_calls": 2
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "recommend_videos",
+      "arguments": {
+        "source": [
+          "likes",
+          "subscriptions",
+          "playlist"
+        ],
+        "playlist_id": "PLsynthetic01"
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "314d2623-8ab2-49c5-b868-5f8d96d0f453",
+        "status": "ok",
+        "data": [
+          {
+            "video": {
+              "id": "demo0000006",
+              "title": "Python Hindi lesson",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "category": "28",
+              "duration_seconds": 350,
+              "language": "hi",
+              "tags": [
+                "python"
+              ],
+              "published_at": "2026-01-01T00:00:00Z",
+              "added_at": "2026-08-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000006"
+            },
+            "score": 0.55194,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_28",
+              "fixture",
+              "python",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations",
+            "source_scores": {
+              "likes": 0.55194,
+              "subscriptions": 0.55194,
+              "playlist": 0.55194
+            },
+            "library_provenance": {
+              "sources": [
+                "likes",
+                "subscriptions",
+                "playlist"
+              ],
+              "unique_seed_videos": 4,
+              "bounded_sample": true,
+              "coverage": {
+                "likes": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "subscriptions": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": 3,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "playlist": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                }
+              },
+              "weights": {
+                "likes": 0.3333333333333333,
+                "subscriptions": 0.3333333333333333,
+                "playlist": 0.3333333333333333
+              }
+            }
+          },
+          {
+            "video": {
+              "id": "demo0000005",
+              "title": "Python advanced",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC2222222222222222222222",
+              "channel_title": "Demo channel 2",
+              "category": "27",
+              "duration_seconds": 1200,
+              "language": null,
+              "tags": [],
+              "published_at": "2026-06-01T00:00:00Z",
+              "added_at": "2026-07-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000005"
+            },
+            "score": 0.534778,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_27",
+              "fixture",
+              "python",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations",
+            "source_scores": {
+              "likes": 0.534778,
+              "subscriptions": 0.534778,
+              "playlist": 0.534778
+            },
+            "library_provenance": {
+              "sources": [
+                "likes",
+                "subscriptions",
+                "playlist"
+              ],
+              "unique_seed_videos": 4,
+              "bounded_sample": true,
+              "coverage": {
+                "likes": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "subscriptions": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": 3,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "playlist": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                }
+              },
+              "weights": {
+                "likes": 0.3333333333333333,
+                "subscriptions": 0.3333333333333333,
+                "playlist": 0.3333333333333333
+              }
+            }
+          },
+          {
+            "video": {
+              "id": "demo0000007",
+              "title": "API design and testing",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "category": "27",
+              "duration_seconds": 400,
+              "language": "en",
+              "tags": [
+                "api",
+                "testing"
+              ],
+              "published_at": "2026-02-01T00:00:00Z",
+              "added_at": "2026-09-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000007"
+            },
+            "score": 0.38494,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_27",
+              "fixture",
+              "synthetic",
+              "testing"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations",
+            "source_scores": {
+              "likes": 0.38494,
+              "subscriptions": 0.38494,
+              "playlist": 0.38494
+            },
+            "library_provenance": {
+              "sources": [
+                "likes",
+                "subscriptions",
+                "playlist"
+              ],
+              "unique_seed_videos": 4,
+              "bounded_sample": true,
+              "coverage": {
+                "likes": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "subscriptions": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": 3,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "playlist": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                }
+              },
+              "weights": {
+                "likes": 0.3333333333333333,
+                "subscriptions": 0.3333333333333333,
+                "playlist": 0.3333333333333333
+              }
+            }
+          },
+          {
+            "video": {
+              "id": "demo0000004",
+              "title": "Music theory",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "category": "28",
+              "duration_seconds": 900,
+              "language": "en",
+              "tags": [
+                "music"
+              ],
+              "published_at": "2026-05-01T00:00:00Z",
+              "added_at": "2026-06-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000004"
+            },
+            "score": 0.198978,
+            "reason": "Local TF-IDF cosine over title, description, tags and category tokens",
+            "shared_terms": [
+              "academic",
+              "category_28",
+              "fixture",
+              "synthetic"
+            ],
+            "provenance": "normalized provider metadata; not YouTube recommendations",
+            "source_scores": {
+              "likes": 0.198978,
+              "subscriptions": 0.198978,
+              "playlist": 0.198978
+            },
+            "library_provenance": {
+              "sources": [
+                "likes",
+                "subscriptions",
+                "playlist"
+              ],
+              "unique_seed_videos": 4,
+              "bounded_sample": true,
+              "coverage": {
+                "likes": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "subscriptions": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": 3,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                },
+                "playlist": {
+                  "pages": 1,
+                  "items": 4,
+                  "analyzed_items": 4,
+                  "truncated": false,
+                  "subscribed_channels": null,
+                  "basis": "synthetic fixture",
+                  "excluded_records": 0
+                }
+              },
+              "weights": {
+                "likes": 0.3333333333333333,
+                "subscriptions": 0.3333333333333333,
+                "playlist": 0.3333333333333333
+              }
+            }
+          }
+        ],
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "likes": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            },
+            "subscriptions": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": 3,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            },
+            "playlist": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            },
+            "search": {
+              "pages": 2,
+              "items": 8,
+              "truncated": false,
+              "excluded_records": 0,
+              "basis": "synthetic fixture"
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 14,
+            "search_calls": 2
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "analyze_library",
+      "arguments": {
+        "source": "playlist",
+        "playlist_id": "PLsynthetic01",
+        "split_at": "2026-07-01T00:00:00Z"
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "8f1bcc59-6580-4b46-915b-d9311f367ddd",
+        "status": "ok",
+        "data": {
+          "sample_size": 4,
+          "sources": [
+            "playlist"
+          ],
+          "provenance": {
+            "demo0000000": [
+              "playlist"
+            ],
+            "demo0000001": [
+              "playlist"
+            ],
+            "demo0000002": [
+              "playlist"
+            ],
+            "demo0000003": [
+              "playlist"
+            ]
+          },
+          "coverage": "bounded sample; at most 100 per likes/playlist, at most 20 subscribed channel feeds with 5 uploads each; not full history",
+          "bounded_sample": true,
+          "source_coverage": {
+            "playlist": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            }
+          },
+          "subscription_channel_count": null,
+          "top_channels": [
+            {
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "video_count": 2
+            },
+            {
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "video_count": 1
+            },
+            {
+              "channel_id": "UC2222222222222222222222",
+              "channel_title": "Demo channel 2",
+              "video_count": 1
+            }
+          ],
+          "top_categories": [
+            [
+              "28",
+              2
+            ],
+            [
+              "27",
+              2
+            ]
+          ],
+          "mean_duration_seconds": 397.5,
+          "median_duration_seconds": 375.0,
+          "known_duration_count": 4,
+          "duration_bins": {
+            "under_5min": 1,
+            "5_to_15min": 3,
+            "over_15min": 0,
+            "unknown": 0
+          },
+          "unknown_duration_count_in_accepted_sample": 0,
+          "excluded_unavailable_or_unknown_duration_count": null,
+          "sample_semantics": "bounded authorized video sample",
+          "timestamp_basis": "playlist item added_at only; no inferred like or watch dates",
+          "trends": {
+            "status": "available",
+            "month_counts_utc": {
+              "2026-06": 1,
+              "2026-07": 1,
+              "2026-08": 1,
+              "2026-09": 1
+            },
+            "basis": "playlist item added_at only; no inferred like or watch dates",
+            "unknown_dates": 0
+          },
+          "period_comparison": {
+            "status": "available",
+            "unknown_dates": 0,
+            "top_channels": [
+              [
+                {
+                  "channel_id": "UC0000000000000000000000",
+                  "channel_title": "Demo channel 0",
+                  "video_count": 1
+                }
+              ],
+              [
+                {
+                  "channel_id": "UC0000000000000000000000",
+                  "channel_title": "Demo channel 0",
+                  "video_count": 1
+                },
+                {
+                  "channel_id": "UC1111111111111111111111",
+                  "channel_title": "Demo channel 1",
+                  "video_count": 1
+                },
+                {
+                  "channel_id": "UC2222222222222222222222",
+                  "channel_title": "Demo channel 2",
+                  "video_count": 1
+                }
+              ]
+            ],
+            "before": 1,
+            "on_or_after": 3
+          }
+        },
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "playlist": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 4
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "analyze_library",
+      "arguments": {
+        "source": "likes",
+        "split_at": "2026-07-01T00:00:00Z"
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "9e2d793a-fbb6-4800-b725-cb0c4e4227a1",
+        "status": "ok",
+        "data": {
+          "sample_size": 4,
+          "sources": [
+            "likes"
+          ],
+          "provenance": {
+            "demo0000000": [
+              "likes"
+            ],
+            "demo0000001": [
+              "likes"
+            ],
+            "demo0000002": [
+              "likes"
+            ],
+            "demo0000003": [
+              "likes"
+            ]
+          },
+          "coverage": "bounded sample; at most 100 per likes/playlist, at most 20 subscribed channel feeds with 5 uploads each; not full history",
+          "bounded_sample": true,
+          "source_coverage": {
+            "likes": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            }
+          },
+          "subscription_channel_count": null,
+          "top_channels": [
+            {
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "video_count": 2
+            },
+            {
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "video_count": 1
+            },
+            {
+              "channel_id": "UC2222222222222222222222",
+              "channel_title": "Demo channel 2",
+              "video_count": 1
+            }
+          ],
+          "top_categories": [
+            [
+              "28",
+              2
+            ],
+            [
+              "27",
+              2
+            ]
+          ],
+          "mean_duration_seconds": 397.5,
+          "median_duration_seconds": 375.0,
+          "known_duration_count": 4,
+          "duration_bins": {
+            "under_5min": 1,
+            "5_to_15min": 3,
+            "over_15min": 0,
+            "unknown": 0
+          },
+          "unknown_duration_count_in_accepted_sample": 0,
+          "excluded_unavailable_or_unknown_duration_count": null,
+          "sample_semantics": "bounded authorized video sample",
+          "timestamp_basis": "playlist item added_at only; no inferred like or watch dates",
+          "trends": {
+            "status": "insufficient_history",
+            "month_counts_utc": {},
+            "basis": "playlist item added_at only; no inferred like or watch dates",
+            "unknown_dates": 4
+          },
+          "period_comparison": {
+            "status": "insufficient_history",
+            "unknown_dates": 4,
+            "top_channels": [
+              [],
+              []
+            ],
+            "before": 0,
+            "on_or_after": 0
+          }
+        },
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "likes": {
+              "pages": 1,
+              "items": 4,
+              "analyzed_items": 4,
+              "truncated": false,
+              "subscribed_channels": null,
+              "basis": "synthetic fixture",
+              "excluded_records": 0
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "general_units": 4
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "propose_playlist",
+      "arguments": {
+        "constraints": {
+          "topic": "python",
+          "total_seconds": 7200,
+          "max_video_seconds": 1200,
+          "language": "en"
+        }
+      },
+      "expected_error": false,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "f3f2ad27-f412-4149-ac2e-716ae3e68ef3",
+        "status": "ok",
+        "data": {
+          "id": "c82de734-9850-4904-ae18-a189a2f85039",
+          "account": "synthetic-account",
+          "provider_mode": "synthetic",
+          "expires": 1795278368.0238476,
+          "title": "Learning playlist",
+          "privacy": "private",
+          "constraints": {
+            "topic": "python",
+            "seed_reference": null,
+            "total_seconds": 7200,
+            "max_video_seconds": 1200,
+            "language": "en",
+            "max_items": 20,
+            "min_total_seconds": 0
+          },
+          "videos": [
+            {
+              "id": "demo0000000",
+              "title": "Python functions tutorial",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "category": "28",
+              "duration_seconds": 300,
+              "language": "en",
+              "tags": [
+                "python",
+                "coding"
+              ],
+              "published_at": "2026-01-01T00:00:00Z",
+              "added_at": "2026-06-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000000"
+            },
+            {
+              "id": "demo0000001",
+              "title": "Python data structures",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC1111111111111111111111",
+              "channel_title": "Demo channel 1",
+              "category": "27",
+              "duration_seconds": 600,
+              "language": "en",
+              "tags": [
+                "python",
+                "coding"
+              ],
+              "published_at": "2026-02-01T00:00:00Z",
+              "added_at": "2026-07-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000001"
+            },
+            {
+              "id": "demo0000003",
+              "title": "Python testing tutorial",
+              "description": "Synthetic academic fixture",
+              "channel_id": "UC0000000000000000000000",
+              "channel_title": "Demo channel 0",
+              "category": "27",
+              "duration_seconds": 240,
+              "language": "en",
+              "tags": [
+                "python",
+                "testing"
+              ],
+              "published_at": "2026-04-01T00:00:00Z",
+              "added_at": "2026-09-01T00:00:00Z",
+              "live_status": "none",
+              "url": "https://www.youtube.com/watch?v=demo0000003"
+            }
+          ],
+          "total_seconds": 1140,
+          "shortfall_seconds": 6060,
+          "fetched_at": 1795277468.0238476,
+          "metadata_expires_at": 1795363868.0238476,
+          "constraint_report": {
+            "satisfied": true,
+            "selection": "greedy by relevance; not globally optimal",
+            "language_basis": "declared metadata only",
+            "underfill_reason": "bounded eligible candidates, relevance order and hard limits"
+          },
+          "hash": "a5cc70cf6cb93a9d150f5188f9ea1424d125f26632abe2a3d131b05d9c68d45c"
+        },
+        "warnings": [
+          "Bounded metadata sample; no watch history, like timestamps or transcript access."
+        ],
+        "provenance": {
+          "provider_mode": "synthetic",
+          "coverage": {
+            "search": {
+              "pages": 2,
+              "items": 8,
+              "truncated": false,
+              "excluded_records": 0,
+              "basis": "synthetic fixture"
+            }
+          }
+        },
+        "quota": {
+          "attempted_cost": {
+            "search_calls": 2,
+            "general_units": 2
+          },
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        }
+      }
+    },
+    {
+      "tool": "create_playlist",
+      "arguments": {
+        "proposal_id": "c82de734-9850-4904-ae18-a189a2f85039"
+      },
+      "expected_error": true,
+      "response": {
+        "schema_version": "1.1",
+        "request_id": "049e90b3-c7c0-439e-a22f-6f666938146d",
+        "status": "error",
+        "data": null,
+        "warnings": [],
+        "provenance": {
+          "provider_mode": "synthetic"
+        },
+        "quota": {
+          "attempted_cost": {},
+          "local_estimate": true,
+          "cost_version": "youtube-2026-11-08"
+        },
+        "error": {
+          "code": "APPROVAL_REQUIRED",
+          "message": "Have the account owner review and approve the exact preview in a separate trusted terminal."
+        }
+      }
+    }
+  ],
+  "summary": {
+    "similar_videos": 5,
+    "similar_channels": 2,
+    "recommendations": 4,
+    "library_sample_size": 4,
+    "proposed_videos": 3,
+    "total_seconds": 1140,
+    "unused_seconds": 6060,
+    "unapproved_creation": "correctly refused"
+  },
+  "limits": [
+    "Not a conversational desktop-host demonstration or human stage review.",
+    "Successful synthetic writes are covered separately by tests using explicit consent doubles.",
+    "Temporary demo proposals cannot be approved later; make a new preview for a real human demonstration."
+  ]
+}

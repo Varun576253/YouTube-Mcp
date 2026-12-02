@@ -1,0 +1,128 @@
+{
+  "repository": "Varun576253/youtube-video-intelligence-mcp",
+  "branch": "codex/complete-youtube-mcp",
+  "work_items": {
+    "01": {
+      "number": 1,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/1",
+      "title": "Requirements baseline, scope and stage acceptance"
+    },
+    "02": {
+      "number": 2,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/2",
+      "title": "Architecture, provider boundary and security design review"
+    },
+    "03": {
+      "number": 3,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/3",
+      "title": "Video and channel discovery with explainable local ranking"
+    },
+    "04": {
+      "number": 4,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/4",
+      "title": "Authorized library recommendations and supported analysis"
+    },
+    "05": {
+      "number": 5,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/5",
+      "title": "OAuth, exact playlist consent and recoverable writes"
+    },
+    "06": {
+      "number": 6,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/6",
+      "title": "TestingCI acceptance, security regressions and hosted checks"
+    },
+    "07": {
+      "number": 7,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/7",
+      "title": "Five skills, PARA vault, documentation and traceability"
+    },
+    "08": {
+      "number": 8,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/8",
+      "title": "Release review and unresolved live deployment gates"
+    }
+  },
+  "defects": {
+    "DEF-01": {
+      "number": 9,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/9",
+      "title": "DEF-01: Unknown duration dropped a record from library denominators"
+    },
+    "DEF-02": {
+      "number": 10,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/10",
+      "title": "DEF-02: Channel ranking did not sample source uploads"
+    },
+    "DEF-03": {
+      "number": 11,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/11",
+      "title": "DEF-03: Concatenated library text let large sources dominate recommendations"
+    },
+    "DEF-04": {
+      "number": 12,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/12",
+      "title": "DEF-04: Operation replay required a still-valid preview/approval"
+    },
+    "DEF-05": {
+      "number": 13,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/13",
+      "title": "DEF-05: Approval was not consumed transactionally with operation claim"
+    },
+    "DEF-06": {
+      "number": 14,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/14",
+      "title": "DEF-06: Local disconnect deleted all profiles' state"
+    },
+    "DEF-07": {
+      "number": 15,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/15",
+      "title": "DEF-07: OAuth alias was not tied to authenticated YouTube channel; PKCE not explicit"
+    },
+    "DEF-08": {
+      "number": 16,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/16",
+      "title": "DEF-08: Domain tool results lacked request/cost/provenance contract"
+    },
+    "DEF-09": {
+      "number": 17,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/17",
+      "title": "DEF-09: Upstream quota failure allowed later processes to attempt more requests"
+    },
+    "DEF-10": {
+      "number": 18,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/18",
+      "title": "DEF-10: Earlier skill checks mostly inspected file strings"
+    },
+    "DEF-11": {
+      "number": 19,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/19",
+      "title": "DEF-11: SDK error context prefixed JSON; structured content sometimes absent"
+    },
+    "DEF-12": {
+      "number": 20,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/20",
+      "title": "DEF-12: Synthetic unknown playlist silently reused unrelated fixture library"
+    },
+    "DEF-13": {
+      "number": 21,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/21",
+      "title": "DEF-13: Crash left a durable creating intent without a recovery classification"
+    },
+    "DEF-14": {
+      "number": 23,
+      "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/issues/23",
+      "title": "DEF-14: Preserve permissions of existing database parent directories"
+    }
+  },
+  "pull_request": {
+    "number": 22,
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/22"
+  },
+  "ci": {
+    "status": "success",
+    "run_id": 42517272930,
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/42517272930",
+    "commit_sha": "8cb6433f0bf5d388e8946de94b15ae3039018604"
+  }
+}

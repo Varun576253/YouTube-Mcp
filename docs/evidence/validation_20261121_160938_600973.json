@@ -1,0 +1,124 @@
+{
+  "date_utc": "2026-11-21T16:10:00.997568+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "status": "pass",
+  "commands": [
+    {
+      "step": "build",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "-m",
+        "build",
+        "--no-isolation"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n* Getting build dependencies for sdist...\n* Building sdist...\n* Building wheel from sdist\n* Getting build dependencies for wheel...\n* Building wheel...\n"
+    },
+    {
+      "step": "lint",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "All checks passed!\n"
+    },
+    {
+      "step": "format",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "37 files already formatted\n"
+    },
+    {
+      "step": "tests",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--cov=youtube_mcp",
+        "--cov-branch",
+        "--cov-report=term-missing",
+        "--cov-report=json:tmp/validation-coverage.json"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "........................................................................ [ 46%]\n........................................................................ [ 92%]\n...........                                                              [100%]\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.12.6-final-0 _______________\n\nName                           Stmts   Miss Branch BrPart  Cover   Missing\n--------------------------------------------------------------------------\nsrc\\youtube_mcp\\__init__.py        0      0      0      0   100%\nsrc\\youtube_mcp\\cli.py            68      5     24      1    93%   99-100, 103-104, 109\nsrc\\youtube_mcp\\contracts.py      48      0      0      0   100%\nsrc\\youtube_mcp\\errors.py          4      0      0      0   100%\nsrc\\youtube_mcp\\models.py         80      2     22      2    96%   55, 98\nsrc\\youtube_mcp\\providers.py     218     10     46      3    95%   199, 201, 308-309, 341-354, 364\nsrc\\youtube_mcp\\responses.py      47      2     14      2    93%   87, 94\nsrc\\youtube_mcp\\server.py         73      4      2      1    93%   151-153, 157\nsrc\\youtube_mcp\\service.py       301      2    122      3    99%   434->436, 492, 500\nsrc\\youtube_mcp\\store.py         159      2     50      3    98%   41, 171->175, 188\n--------------------------------------------------------------------------\nTOTAL                            998     27    280     15    97%\nCoverage JSON written to file tmp/validation-coverage.json\n155 passed in 15.68s\n"
+    },
+    {
+      "step": "coverage",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "scripts/check_coverage.py",
+        "tmp/validation-coverage.json"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "models.py: 90.91% branch coverage\nservice.py: 97.54% branch coverage\nstore.py: 94.00% branch coverage\ncli.py: 95.83% branch coverage\nOverall: 97.29% line coverage; thresholds passed\n"
+    },
+    {
+      "step": "knowledge",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n"
+    },
+    {
+      "step": "secrets",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "Secret pattern scan passed: 138 text files. This is not a full entropy/history scan; CI also uses gitleaks.\n"
+    },
+    {
+      "step": "benchmark",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "scripts/benchmark.py"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "{\n  \"environment\": {\n    \"platform\": \"Windows-11-10.0.26300-SP0\",\n    \"python\": \"3.12.6\",\n    \"processor\": \"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD\",\n    \"storage\": \"SQLite in-memory fixture\"\n  },\n  \"ranking_100\": {\n    \"runs\": 30,\n    \"p95_seconds\": 0.0012682999949902296,\n    \"median_seconds\": 0.001226250002218876\n  },\n  \"cached_read\": {\n    \"runs\": 30,\n    \"p95_seconds\": 7.249999907799065e-05,\n    \"median_seconds\": 3.1299998227041215e-05\n  }\n}\nReport: docs\\evidence\\performance_20261121_161000_107459.json\n"
+    },
+    {
+      "step": "dependencies",
+      "command": [
+        "C:\\Users\\yashw\\Downloads\\Academics\\Sem 5\\SEL\\Project\\youtube-video-intelligence-mcp\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "No broken requirements found.\n"
+    }
+  ],
+  "live_calls": "none",
+  "human_reviews": "pending",
+  "hosted_ci": "Local report only; see separately verified baseline CI evidence.",
+  "schema_export": "Not regenerated by validation. Run scripts/export_contract.py explicitly after API changes."
+}

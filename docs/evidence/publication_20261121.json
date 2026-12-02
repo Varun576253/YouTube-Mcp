@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-21",
+  "authorization": "The user explicitly requested commit and push after the passing laptop verification.",
+  "repository": "Varun576253/youtube-video-intelligence-mcp",
+  "branch": "codex/megaknight-local-verification",
+  "base_commit": "20bafcbec52822ae807c7a609c4338646eff2e72",
+  "implementation_commit": "64d763294b7ce6d3810b2e322af801c4a770eb67",
+  "redacted_diagnostics_commit": "b5e80e6cde4dfc2b0105058dd8af64925b25e00c",
+  "pull_request": "https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24",
+  "review_state": "Draft, unmerged; independent human review pending.",
+  "implementation_tree_verification": {
+    "changed_or_added_files": 64,
+    "preserved_other_remote_files": 99,
+    "deletions": 0,
+    "all_expected_blob_hashes_match": true
+  },
+  "local_verification": "installed_final_20261121.json",
+  "initial_ci": {
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44928025332",
+    "result": "All steps before gitleaks passed; secret gate reported one finding."
+  },
+  "diagnostic_ci": {
+    "url": "https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44928255988",
+    "finding_rule": "generic-api-key",
+    "finding_file": "docs/evidence/installed_final_20261121.json",
+    "finding_line": 60,
+    "classification": "SHA-256 digest for scripts/scan_secrets.py, verified against the actual file; not a credential.",
+    "correction": "Represent the same forty hash pairs as explicit path/sha256 records. Keep the scanner fully enabled with redacted diagnostic output."
+  },
+  "latest_ci": "Consult the PR checks for the exact current head; no later passing result is asserted by this preparation record.",
+  "merge_release_human_live_approval": "Not authorized or performed."
+}

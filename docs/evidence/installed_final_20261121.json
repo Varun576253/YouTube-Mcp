@@ -1,0 +1,215 @@
+{
+  "saved_at_utc": "2026-11-21T16:16:44.843166+00:00",
+  "execution": "Final commands run by Yashwanth in ordinary PowerShell; report contents inspected by Codex (AI).",
+  "base_revision": "20bafcbec52822ae807c7a609c4338646eff2e72",
+  "working_tree_state": "Local source snapshot, no Git metadata, no commit or push.",
+  "full_validation": "docs/evidence/validation_20261121_160938_600973.json",
+  "test_count": 155,
+  "line_coverage_percent": 97.29,
+  "engineering_checks": {
+    "build": "pass",
+    "lint": "pass",
+    "format": "pass",
+    "tests": "pass",
+    "coverage": "pass",
+    "knowledge": "pass",
+    "secrets": "pass",
+    "benchmark": "pass",
+    "dependencies": "pass"
+  },
+  "mcp_demo": {
+    "record": "docs/evidence/mcp_demo_20261121_final.json",
+    "status": "pass",
+    "mode": "synthetic",
+    "summary": {
+      "similar_videos": 5,
+      "similar_channels": 2,
+      "recommendations": 4,
+      "library_sample_size": 4,
+      "proposed_videos": 3,
+      "total_seconds": 1140,
+      "unused_seconds": 6060,
+      "unapproved_creation": "correctly refused"
+    }
+  },
+  "skill_evaluation": {
+    "record": "docs/evidence/skills_20261121_final.json",
+    "passed": 10,
+    "healthy_local_check": "pass",
+    "broken_setup_correctly_detected": true,
+    "consent": "Fixture doubles only, not human approval."
+  },
+  "lock_verification": {
+    "checked_distributions": 68,
+    "all_match": true
+  },
+  "runtime_source_and_lock": "All ten src/youtube_mcp files and requirements.lock match the imported baseline under its documented normalization.",
+  "code_sha256": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "aa5201f40f67ef6819bb425a062d4b7b82447101b567e2b4119644dc1ff1b3b7"
+    },
+    {
+      "path": "requirements.lock",
+      "sha256": "752ee574e0bff8ff7d7314373b6705825d78de3dc7a6519c428e1e0696c66df0"
+    },
+    {
+      "path": "scripts/benchmark.py",
+      "sha256": "35a1616c531a1f217aee8f01b57140fe7c1c871adb45c9507598a48f86c8eb8d"
+    },
+    {
+      "path": "scripts/check_coverage.py",
+      "sha256": "2ce4da8d25d3c270642c2dc78b99543d1dbccc428a6d5f55dee7bc83c8bbe769"
+    },
+    {
+      "path": "scripts/configure_client.py",
+      "sha256": "3099670cec0d6e25500f9fd5c30af2f3910f19f0b7199bda55baa968ac474fd4"
+    },
+    {
+      "path": "scripts/demonstrate_mcp.py",
+      "sha256": "49538ef92a5d434087eb006f9551742efe98a6e6383b450d0140ec2027d3abca"
+    },
+    {
+      "path": "scripts/evaluate_skills.py",
+      "sha256": "38fdebe65f93d406a01951250c4b51422fabb4c91589379aa94ec6945c6e82fd"
+    },
+    {
+      "path": "scripts/export_contract.py",
+      "sha256": "3411673378fdb767a91d28f30e996686972b8b71c80224530255d14688118ebc"
+    },
+    {
+      "path": "scripts/knowledge.py",
+      "sha256": "ab28786fb09572bed772b3425f48df1fe0904f5ac794a7d1cd32517cc8950a7d"
+    },
+    {
+      "path": "scripts/live_smoke.py",
+      "sha256": "130c1178487b0e7923b7246b08bfdaea93f73a22a7fa6dd030526d7001055911"
+    },
+    {
+      "path": "scripts/local_check.py",
+      "sha256": "94ea14bab27ea71a1bec0063bc80500a552db4c4378c45b3adb2e82e49d0c323"
+    },
+    {
+      "path": "scripts/run_validation.py",
+      "sha256": "21d659489989920133da36586a01b5586aef48e5870038b52b05481633ae741b"
+    },
+    {
+      "path": "scripts/scan_secrets.py",
+      "sha256": "4cea2e11b6253630c63bf3fbb76a5f24352d003f49c6d3f41c57faaf37c96920"
+    },
+    {
+      "path": "scripts/setup.ps1",
+      "sha256": "8cfa57d6c72179ae10032cbefebeb0f672605d1b51355cebe77bd3afab0b2521"
+    },
+    {
+      "path": "scripts/update_matrix.py",
+      "sha256": "e88529baa26187a0f8f959909ca659fea80937e2a20165d804413046d910563e"
+    },
+    {
+      "path": "scripts/validate_repository.py",
+      "sha256": "b35eb3a04c69b9b7c33f5aeeceab0e985ae70e437774b5a581c72b83f7faec50"
+    },
+    {
+      "path": "src/youtube_mcp/__init__.py",
+      "sha256": "52fc95b0fed528c0c498895395d5010ec6480cb546124e23f3b83a80a5793d8c"
+    },
+    {
+      "path": "src/youtube_mcp/cli.py",
+      "sha256": "4a9bd179a7623780d5bb4b5c5e5192708d84be7634ca1a760d64a4c2353c4346"
+    },
+    {
+      "path": "src/youtube_mcp/contracts.py",
+      "sha256": "561be72ba73bff24bb16144b20965994903630d1bb4a2a3f2eb4395cb4c974af"
+    },
+    {
+      "path": "src/youtube_mcp/errors.py",
+      "sha256": "08dd05d6a173aaa5d86f4473ba786eaa1206b304b6a4475a11aea604b1080bdd"
+    },
+    {
+      "path": "src/youtube_mcp/models.py",
+      "sha256": "7500369dfbde9df7f8f153bcf3325fd15d658b0bf745363172c59165216e84be"
+    },
+    {
+      "path": "src/youtube_mcp/providers.py",
+      "sha256": "3f1004956add0f219455c5f6c48e89f080c51bf7b5fc6420d7bf7471defbf4ab"
+    },
+    {
+      "path": "src/youtube_mcp/responses.py",
+      "sha256": "e0a9f31d8a1e7d862951ee881b2fdf2cc85c25c0b513d3a26b79c427217ffb0d"
+    },
+    {
+      "path": "src/youtube_mcp/server.py",
+      "sha256": "a5e9461baf0fdd987056243d47c60d7c60989a0c46c3148801940f9a91e8c565"
+    },
+    {
+      "path": "src/youtube_mcp/service.py",
+      "sha256": "b4829659d17014a108bcd7301e40fc7ce9fd6f4ec95595545761939a546dce84"
+    },
+    {
+      "path": "src/youtube_mcp/store.py",
+      "sha256": "d586cc4d655ef289ab2cca2ee2576df09b92e572dad7ba5cb146cf1856d88995"
+    },
+    {
+      "path": "tests/stdio_fixture.py",
+      "sha256": "54cbc650f4a3e22177eff23d3cf3e03e44fd25c9b2f7a4f2a532840c4dc19d31"
+    },
+    {
+      "path": "tests/stdio_library_fixture.py",
+      "sha256": "055d2fad9a8ed79c124ed027f3ac4eace6df04cb898e9af1f0fd753be5c3167a"
+    },
+    {
+      "path": "tests/test_benchmark.py",
+      "sha256": "7f407a598a8ab8bfd2b3d5d603ff0e930b671292d7616dd786a6b226f3f0bc84"
+    },
+    {
+      "path": "tests/test_cli_responses.py",
+      "sha256": "806e823c6043161c32585ba3049505f712e49bd9f47d8dad935dc61a27be6256"
+    },
+    {
+      "path": "tests/test_client_configuration.py",
+      "sha256": "57ad78857cc187603a3e7f4e0756090c66ec664a7197e4a2a651eb0bac5ca0fd"
+    },
+    {
+      "path": "tests/test_core.py",
+      "sha256": "b54a992a04e169355d37ee85884b1c900856f1e4b951040f6ea8b8fd2c4275cb"
+    },
+    {
+      "path": "tests/test_local_check.py",
+      "sha256": "d5a21a6e093a6f1ba3fee8ae3c1ecad3262cd70927808d07b9d972158926a93d"
+    },
+    {
+      "path": "tests/test_mcp.py",
+      "sha256": "d710e90fdb5322780fc71ef0e170612009f34e10816102cfc2dedcf0ec41cee6"
+    },
+    {
+      "path": "tests/test_packaging.py",
+      "sha256": "8c81de04a43a87e3aa412822d06ba33dec7b9ebc067ce22a8d239875e9fcc530"
+    },
+    {
+      "path": "tests/test_provider.py",
+      "sha256": "c6832972dc8b6bf7f07628858842ab13992ebf29224d5aee703e42f2aebce378"
+    },
+    {
+      "path": "tests/test_regressions.py",
+      "sha256": "3ee749b38116a3f4c984a73cef93eb2dd2e21c56cbcc1ce56147420156c586b4"
+    },
+    {
+      "path": "tests/test_review_fixes.py",
+      "sha256": "717da2a7417c3bc01c57caf6a16d8a225c59be0e0dc2f32c7f9ba465ed9ad68c"
+    },
+    {
+      "path": "tests/test_skills.py",
+      "sha256": "ee79bf46c2a9b6321de5492c4ce6e5c4de7b5bcdfb6cc2fee1ac8ab207812d59"
+    },
+    {
+      "path": "tests/test_validation_runner.py",
+      "sha256": "56e7383b6c9454e23190e3d528de08f78c132c0f929354d1f750e3c8ec386e65"
+    }
+  ],
+  "human_reviews": "pending",
+  "conversational_host_demo": "pending; scripted SDK evidence is separate",
+  "live_completion": "blocked by the supplied SRS policy/deployment prerequisites; no real authorization or writes performed",
+  "hosted_ci": "Verified baseline only; local follow-up not published or run in hosted CI.",
+  "synthetic_client_state_path": "C:/Users/yashw/AppData/Local/MegaKnightYouTubeMCP/synthetic.sqlite",
+  "manifest_note": "Metadata-only representation change: path/sha256 records preserve all original hash pairs while avoiding a generic secret-pattern match on the scan_secrets.py filename."
+}

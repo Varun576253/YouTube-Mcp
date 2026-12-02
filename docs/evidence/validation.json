@@ -1,0 +1,132 @@
+{
+  "date_utc": "2026-11-08T20:10:08.021901+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "status": "pass",
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "build"
+      ],
+      "returncode": 0,
+      "seconds": 11.391,
+      "stdout": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n",
+      "stderr": "* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for sdist...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building sdist...\n* Building wheel from sdist\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for wheel...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building wheel...\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.203,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "seconds": 0.187,
+      "stdout": "27 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "--cov=youtube_mcp",
+        "--cov-branch",
+        "--cov-report=term-missing",
+        "--cov-report=json:tmp/coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 19.063,
+      "stdout": "........................................................................ [ 63%]\n..........................................                               [100%]\n=============================== tests coverage ================================\n______________ coverage: platform win32, python 3.12.14-final-0 _______________\n\nName                           Stmts   Miss Branch BrPart  Cover   Missing\n--------------------------------------------------------------------------\nsrc\\youtube_mcp\\__init__.py        0      0      0      0   100%\nsrc\\youtube_mcp\\cli.py            68      5     24      1    93%   99-100, 103-104, 109\nsrc\\youtube_mcp\\models.py         80      2     22      2    96%   55, 98\nsrc\\youtube_mcp\\providers.py     218     10     46      3    95%   199, 201, 308-309, 341-354, 364\nsrc\\youtube_mcp\\responses.py      45      2     14      2    93%   85, 92\nsrc\\youtube_mcp\\server.py         72      4      2      1    93%   149-151, 155\nsrc\\youtube_mcp\\service.py       293      2    120      3    99%   416->418, 475, 483\nsrc\\youtube_mcp\\store.py         150      2     42      3    97%   39, 165->169, 182\n--------------------------------------------------------------------------\nTOTAL                            926     27    270     15    96%\nCoverage JSON written to file tmp/coverage.json\n114 passed in 17.23s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/check_coverage.py",
+        "tmp/coverage.json"
+      ],
+      "returncode": 0,
+      "seconds": 0.156,
+      "stdout": "models.py: 90.91% branch coverage\nservice.py: 97.50% branch coverage\nstore.py: 92.86% branch coverage\ncli.py: 95.83% branch coverage\nOverall: 97.08% line coverage; thresholds passed\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.203,
+      "stdout": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/scan_secrets.py"
+      ],
+      "returncode": 0,
+      "seconds": 1.657,
+      "stdout": "Secret pattern scan passed: 95 text files. This is not a full entropy/history scan; CI also uses gitleaks.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/benchmark.py"
+      ],
+      "returncode": 0,
+      "seconds": 1.25,
+      "stdout": "{\n  \"environment\": {\n    \"platform\": \"Windows-11-10.0.26200-SP0\",\n    \"python\": \"3.12.14\",\n    \"processor\": \"AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD\",\n    \"storage\": \"SQLite in-memory fixture\"\n  },\n  \"ranking_100\": {\n    \"runs\": 30,\n    \"p95_seconds\": 0.0025696999982756097,\n    \"median_seconds\": 0.001791050000974792\n  },\n  \"cached_read\": {\n    \"runs\": 30,\n    \"p95_seconds\": 0.00010060000204248354,\n    \"median_seconds\": 3.484999979264103e-05\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/export_contract.py"
+      ],
+      "returncode": 0,
+      "seconds": 3.703,
+      "stdout": "Exported actual SDK tool/resource schemas to docs/mcp_contract.json\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "seconds": 1.203,
+      "stdout": "No broken requirements found.\n",
+      "stderr": ""
+    }
+  ],
+  "live_calls": "none",
+  "human_reviews": "pending",
+  "hosted_ci": "not executed"
+}

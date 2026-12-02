@@ -1,0 +1,18 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "storage": "SQLite in-memory fixture"
+  },
+  "ranking_100": {
+    "runs": 30,
+    "p95_seconds": 0.0012682999949902296,
+    "median_seconds": 0.001226250002218876
+  },
+  "cached_read": {
+    "runs": 30,
+    "p95_seconds": 7.249999907799065e-05,
+    "median_seconds": 3.1299998227041215e-05
+  }
+}

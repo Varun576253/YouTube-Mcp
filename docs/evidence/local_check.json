@@ -1,0 +1,62 @@
+{
+  "skill": "local-check",
+  "mode": "synthetic",
+  "steps": [
+    {
+      "step": "build",
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "Successfully built youtube_lab_mcp-0.2.0.tar.gz and youtube_lab_mcp-0.2.0-py3-none-any.whl\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for sdist...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building sdist...\n* Building wheel from sdist\n* Creating isolated environment: venv+pip...\n* Installing packages in isolated environment:\n  - hatchling==1.33.0\n* Getting build dependencies for wheel...\n* Installed build dependency versions:\n  - hatchling==1.33.0\n* Building wheel...\n"
+    },
+    {
+      "step": "lint",
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "All checks passed!\n"
+    },
+    {
+      "step": "tests",
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "........................................................................ [ 63%]\n..........................................                               [100%]\n114 passed in 11.15s\n"
+    },
+    {
+      "step": "knowledge",
+      "command": [
+        "C:\\Users\\varun\\OneDrive\\Documents\\ChatGPT\\SE_Lab\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "returncode": 0,
+      "status": "pass",
+      "output_tail": "Knowledge validation passed: 13 distilled notes, linked skills/ADRs, local links.\n"
+    },
+    {
+      "step": "stdio",
+      "status": "pass",
+      "server_start": "pass",
+      "read_only_fetch": "pass",
+      "transport": "official SDK stdio"
+    }
+  ],
+  "status": "pass"
+}
