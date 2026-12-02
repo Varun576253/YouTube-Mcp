@@ -171,6 +171,27 @@ def test_rejected_proposal_cannot_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_partial_progress_and_actual_created_playlist_analysis(service):
+    p = preview(service)
+    consent(service, p)
+    insert = service.provider.insert
+    count = [0]
+
+    def fail_second(*args):
+        count[0] += 1
+        if count[0] == 2:
+            raise TimeoutError("ambiguous")
+        insert(*args)
+
+    service.provider.insert = fail_second
+    operation = service.create_playlist(p["id"])
+    assert len(operation["inserted"]) == 1
+    assert operation["failed_or_ambiguous_video_ids"] == [p["videos"][1]["id"]]
+    assert operation["status"] == "needs_reconciliation"
+    assert service.analyze_library("playlist", operation["playlist_id"])["sample_size"] == 1
+    assert service.create_playlist(p["id"]) == operation
+
+
 def test_concurrent_reservations_cannot_overspend(tmp_path):
     path = str(tmp_path / "quota.sqlite")
     Store(path)

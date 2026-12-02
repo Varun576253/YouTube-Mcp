@@ -171,6 +171,18 @@ def test_persistent_budget_and_delete(tmp_path):
         a.get("proposal", "x")
 
 
+def test_commit_revalidates_and_deduplicates(service):
+    original_search = service.provider.search
+    service.provider.search = lambda query: original_search(query) * 2
+    p = service.propose_playlist(constraints())
+    assert len({v["id"] for v in p["videos"]}) == len(p["videos"])
+    approve(service, p)
+    service.provider.data[0].duration_seconds = 9999
+    with pytest.raises(ValueError, match="changed"):
+        service.create_playlist(p["id"])
+    assert "create" not in service.provider.calls
+
+
 def test_owner_and_mode_scoping(service):
     p = service.propose_playlist(constraints())
     service.provider.account = "other-account"
