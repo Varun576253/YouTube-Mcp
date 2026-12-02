@@ -75,6 +75,16 @@ def test_read_and_similarity(service):
         service.get_video("xxxxxxxxxxx")
 
 
+def test_library_and_dates(service):
+    assert service.recommend_videos()
+    report = service.analyze_library(split_at="2026-07-01T00:00:00Z")
+    assert report["period_comparison"]["unknown_dates"] == 4
+    report = service.analyze_library("playlist", "PLsynthetic01", "2026-07-01T00:00:00Z")
+    assert report["period_comparison"]["before"] == 1
+    with pytest.raises(ValueError):
+        service.analyze_library("watch_history")
+
+
 def test_preview_strict_bounds_and_unknown_language(service):
     p = service.propose_playlist(constraints())
     assert p["total_seconds"] <= 1000

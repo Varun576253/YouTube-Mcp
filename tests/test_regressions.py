@@ -291,6 +291,15 @@ def test_create_failure_before_playlist_id_is_durable(service):
     assert service.create_playlist(p["id"]) == result
 
 
+def test_synthetic_unknown_playlist_and_channel_are_not_invented(service):
+    from youtube_mcp.providers import ProviderError
+
+    with pytest.raises(ProviderError, match="playlistNotFound"):
+        service.analyze_library("playlist", "PLnonexistent")
+    with pytest.raises(ProviderError, match="Channel unavailable"):
+        service.find_similar_channels("@unknown")
+
+
 def test_crash_intent_requires_reconciliation_without_replay(service):
     operation = {
         "id": "crashed",
