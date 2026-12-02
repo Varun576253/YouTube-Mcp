@@ -264,6 +264,24 @@ def test_missing_invalid_and_unavailable_credential_store(monkeypatch):
     assert "SENSITIVE" not in str(error.value)
 
 
+def test_transport_timeout_is_charged_and_never_retried(api):
+    from youtube_mcp.service import Service
+    from youtube_mcp.store import Store
+
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        raise httpx.ReadTimeout("SENSITIVE", request=request)
+
+    s = Service(api(handler), Store(":memory:"))
+    with pytest.raises(ProviderError):
+        s.get_video("demo0000000")
+    assert s.store.quota() == {"general_units": 1}
+    assert s.store.held_quota() == {}
+    assert len(calls) == 1
+
+
 def test_live_adapter_refuses_plaintext_keyring(monkeypatch):
     monkeypatch.setattr("youtube_mcp.providers.keyring.get_keyring", lambda: object())
 

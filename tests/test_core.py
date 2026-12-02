@@ -185,6 +185,29 @@ def test_combined_sources_and_duration_bins(service):
     )
 
 
+def test_actual_charge_and_unused_release(service):
+    service.propose_playlist(constraints())
+    assert service.store.quota() == {"general_units": 2, "search_calls": 2}
+    assert service.store.db.execute("SELECT count(*) FROM reservations").fetchone()[0] == 0
+    service.get_video("demo0000000")
+    assert service.store.quota()["general_units"] == 3
+
+
+def test_pacific_day_reset_and_per_call_bound(service):
+    store = service.store
+    day = ["2026-11-08"]
+    store.day = lambda: day[0]
+    r = store.reserve({"general_units": 1}, {"general_units": 1})
+    store.charge(r, "general_units", 1)
+    with pytest.raises(ValueError, match="exceeds reserved"):
+        store.charge(r, "general_units", 1)
+    day[0] = "2026-11-09"
+    assert store.quota() == {}
+    with pytest.raises(ValueError, match="day changed"):
+        store.charge(r, "general_units", 1)
+    store.reserve({"general_units": 1}, {"general_units": 1})
+
+
 def test_durable_operation_and_synthetic_link(service):
     p = service.propose_playlist(constraints())
     approve(service, p)
@@ -202,3 +225,12 @@ def test_no_dates_and_duplicate_rank(service):
     assert result["period_comparison"]["status"] == "insufficient_history"
     assert result["excluded_unavailable_or_unknown_duration_count"] is None
     assert len(rank("python", service.provider.data * 2)) == len(service.provider.data)
+
+
+def test_held_and_used_quota_distinct(service):
+    reservation = service.store.reserve({"general_units": 5}, service.limits)
+    assert service.store.held_quota()["general_units"] == 5
+    assert service.store.quota() == {}
+    service.store.charge(reservation, "general_units", 1)
+    assert service.store.held_quota()["general_units"] == 4
+    assert service.store.quota()["general_units"] == 1

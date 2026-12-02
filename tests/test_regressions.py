@@ -11,6 +11,24 @@ from youtube_mcp.service import Service
 from youtube_mcp.store import Store
 
 
+def test_existing_reservation_observes_cross_connection_quota_stop(tmp_path):
+    first = Store(str(tmp_path / "quota.sqlite"))
+    second = Store(str(tmp_path / "quota.sqlite"))
+    try:
+        reservation = first.reserve({"general_units": 2}, {"general_units": 10})
+        first.charge(reservation, "general_units", 1)
+        second.block_quota()
+        with pytest.raises(ValueError, match="Upstream quota exhausted"):
+            first.charge(reservation, "general_units", 1)
+        assert first.quota() == {"general_units": 1}
+        assert first.held_quota() == {"general_units": 1}
+        first.release(reservation)
+        assert first.held_quota() == {}
+    finally:
+        first.db.close()
+        second.db.close()
+
+
 @pytest.fixture
 def service():
     return Service(FakeProvider(), Store(":memory:"))
@@ -153,6 +171,30 @@ def test_rejected_proposal_cannot_write(service):
     assert "create" not in service.provider.calls
 
 
+def test_concurrent_reservations_cannot_overspend(tmp_path):
+    path = str(tmp_path / "quota.sqlite")
+    Store(path)
+
+    def reserve(_):
+        store = Store(path)
+        try:
+            return store.reserve({"general_units": 6}, {"general_units": 10})
+        except ValueError:
+            return None
+        finally:
+            store.db.close()
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert sum(r is not None for r in pool.map(reserve, range(4))) == 1
+
+
+def test_deadline_blocks_dispatch(service):
+    service.deadline.set(time.monotonic() - 1)
+    with pytest.raises(TimeoutError):
+        service.charge("general_units", 1)
+    assert service.provider.calls == []
+
+
 @pytest.mark.parametrize(
     "ref",
     ["https://attacker@youtube.com/watch?v=demo0000000", "https://youtube.com:8443/watch?v=demo0000000"],
@@ -213,6 +255,13 @@ def test_overlap_periods_and_nonzero_baseline(service):
     report = service.analyze_library("playlist", "PLsynthetic01", periods=periods)
     assert report["period_comparison"]["percentage_change"] == 100
     assert report["trends"]["month_counts_utc"]["2026-06"] == 1
+
+
+@pytest.mark.parametrize("config", ['{"read_unit": 0}', '{"new": 1}', '{"write_unit": true}'])
+def test_invalid_quota_cost_configuration(monkeypatch, config):
+    monkeypatch.setenv("YOUTUBE_MCP_COST_MAP", config)
+    with pytest.raises(ValueError):
+        Service(FakeProvider(), Store(":memory:"))
 
 
 def test_operation_collision_and_cross_account(service):

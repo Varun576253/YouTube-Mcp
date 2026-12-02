@@ -82,6 +82,29 @@ def test_typed_approval_codes_are_independent_of_message_words(code):
     assert error_code(DomainError(code, "approval expired changed another account")) == code
 
 
+def test_quota_stop_preserves_zero_dispatch_and_recovers_next_day(tmp_path):
+    first, second = Store(str(tmp_path / "quota.sqlite")), Store(str(tmp_path / "quota.sqlite"))
+    day = ["2026-11-09"]
+    first.day = second.day = lambda: day[0]
+    service = Service(FakeProvider(), first)
+    try:
+        service.reserve(general=1)
+        reservation = service.reservation.get()
+        second.block_quota()
+        with pytest.raises(ValueError, match="Upstream quota exhausted"):
+            service.provider.videos(["demo0000000"])
+        assert service.provider.calls == []
+        assert first.quota() == {}
+        first.release(reservation)
+        day[0] = "2026-11-10"
+        assert service.get_video("demo0000000")["video"]["id"] == "demo0000000"
+        assert first.quota() == {"general_units": 1}
+        assert first.held_quota() == {}
+    finally:
+        first.db.close()
+        second.db.close()
+
+
 @pytest.mark.parametrize(
     "mutation,expected",
     [
