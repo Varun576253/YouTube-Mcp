@@ -1,12 +1,14 @@
 # Completion matrix - 2026-11-09
 
-## Current verification on 21 November 2026
+See the [current testing report](testing.md) for submission verification. The issue and PR links below come from the [November work-item history](work_items.md#november-work-item-history).
 
-The main revision `20bafcbec52822ae807c7a609c4338646eff2e72` is merged. [Hosted run 44899467257](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257) passed all required steps with 139 tests, 97.39% line coverage and eight skill scenarios. [Current laptop verification](local_verification_20261121.md) records 155 passing tests, 97.29% line coverage, all nine engineering checks, a passing scripted MCP demo and ten passing skill scenarios in ordinary PowerShell. These follow-up changes are published in [PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24); the baseline hosted run covers the earlier main revision. Current follow-up CI is shown on the PR. The [supplied team roster](team.md) and [final SRS alignment](srs_alignment.md) now apply. All human stage decisions and live gates remain pending. Earlier entries below are historical and do not describe the current merge or CI status.
+## 21 November 2026 baseline
+
+The November baseline passed 139 hosted tests. The same month's laptop follow-up passed 155 tests and ten skill scenarios. The [November validation record](validation.md#21-november-2026-verification) links the original runs and review PR; the [laptop report](local_verification_20261121.md) records the local results.
 
 ## Historical records and detailed evidence
 
-Current implementation and evidence are linked to real GitHub issues and the review PR when present. [Work items](work_items.md), [validation](validation.md) and [stage reviews](stage_reviews.md) distinguish actual execution from pending human acceptance. Live release remains blocked.
+The historical matrix links earlier issues and reviews to tests, skills, and notes. [Validation](validation.md) and [stage reviews](stage_reviews.md) distinguish executed checks from human acceptance.
 
 | Requirement | Implementation / testing / blocker state | Actual issue -> review PR | Test entry point | Skill | Brain note |
 |---|---|---|---|---|---|

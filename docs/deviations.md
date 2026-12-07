@@ -1,8 +1,8 @@
 # Decisions, justified deviations and unresolved work
 
-## Current verification on 21 November 2026
+## 21 November 2026 baseline
 
-The main revision `20bafcbec52822ae807c7a609c4338646eff2e72` is merged. [Hosted run 44899467257](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257) passed all required steps with 139 tests, 97.39% line coverage and eight skill scenarios. [Current laptop verification](local_verification_20261121.md) records 155 passing tests, 97.29% line coverage, all nine engineering checks, a passing scripted MCP demo and ten passing skill scenarios in ordinary PowerShell. These follow-up changes are published in [PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24); the baseline hosted run covers the earlier main revision. Current follow-up CI is shown on the PR. The [supplied team roster](team.md) and [final SRS alignment](srs_alignment.md) now apply. All human stage decisions and live gates remain pending. Earlier entries below are historical and do not describe the current merge or CI status.
+The [November validation record](validation.md#21-november-2026-verification) links the original hosted runs and review PR. The December submission evidence is in the [current testing report](testing.md).
 
 ## Historical records and detailed evidence
 

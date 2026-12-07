@@ -2,6 +2,8 @@
 
 Status: not submitted, not approved. Prepared by Codex (AI), 2026-11-09. No credentials belong in this document or in chat. This packet makes the external decisions reviewable; it cannot grant provider permission or replace human authorization.
 
+This November draft references the [original issue tracker](work_items.md#november-work-item-history). The current approved-playlist workflow is documented in the [laptop runbook](run_on_this_laptop.md#human-approval-and-live-work).
+
 ## Provider clarification draft
 
 Recipient: the appropriate YouTube API compliance/support channel selected by the actual project owner. The owner must supply any required project identifiers directly through the official provider interface, not through this repository.

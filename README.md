@@ -8,6 +8,8 @@ Start with [run on this laptop](docs/run_on_this_laptop.md), [project status](PR
 
 ## Course submissions
 
+Use the [current YouTube-Mcp repository](https://github.com/Varun576253/YouTube-Mcp) for both submissions. The [work-item index](docs/work_items.md) identifies the repository that holds the earlier issues and review history.
+
 - **Submission 2 (Design)** — [Architecture and UML](docs/architecture.md), [ADRs](docs/adr), [brain-refine](skills/brain/brain-refine/SKILL.md), [brain-query](skills/brain/brain-query/SKILL.md), [local-check](skills/local-check/SKILL.md), and the [Stage 2 vault review](brain/projects/youtube-mcp/stage-2-design-review.md).
 - **Submission 3 (Testing)** — [Automated tests](tests), [test plan and results](docs/testing.md), [product skill](skills/video-to-playlist/SKILL.md), [defect log](docs/defects.md), [traceability](docs/traceability.md), and the [Stage 3 vault review](brain/projects/youtube-mcp/stage-3-testing-review.md).
 
@@ -23,7 +25,7 @@ From this folder, with Python 3.12+ and package-download access:
 
 The setup helper uses the existing lockfile and generates `tmp/client/codex_mcp.toml` and `tmp/client/mcp_config.json`. Merge the appropriate snippet into the chosen client's existing MCP configuration and reload it. It does not install a connection automatically. This server uses stdio; running it directly does not open a chat interface.
 
-The laptop installation and [complete local validation](docs/local_verification_20261121.md) now pass: **155 tests, 97.29% line coverage**, all nine engineering checks, the scripted MCP demo and ten skill scenarios. Run MCP/asyncio checks in ordinary PowerShell; this restricted coding session blocks Windows event-loop startup. The merged baseline separately passed [hosted CI](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257): 139 tests and 97.39% line coverage. New local changes have not run in hosted CI.
+The 7 December submission passed **158 local tests**, the coverage gates, and **10 skill scenarios**. GitHub Actions also passed for submission commit `69e8ac0`. Run local MCP checks in ordinary PowerShell. [Testing report](docs/testing.md) · [Submission Actions run](https://github.com/Varun576253/YouTube-Mcp/actions/runs/47880803012)
 
 ## Tools and resources
 
@@ -58,7 +60,7 @@ The scripted demo verifies discovery, recommendations, analysis, a strict Englis
 - [API and error contracts](docs/api.md), [exported SDK schemas](docs/mcp_contract.json), [operations and recovery](docs/operations.md).
 - [Completion matrix](docs/completion_matrix.md), [traceability](docs/traceability.md), [validation](docs/validation.md), [defects](docs/defects.md).
 - [Second Brain](brain/index.md), [product skill](skills/video-to-playlist/SKILL.md) and the other four skills.
-- [Current local follow-up](docs/followup_20261121.md), [human review handoff](docs/review_handoff.md), [live release prerequisites](docs/live_release_handoff.md).
+- [November follow-up](docs/followup_20261121.md), [human review handoff](docs/review_handoff.md), [provider clarification draft](docs/live_release_handoff.md).
 
 The original project documents are preserved unchanged under [inputs](inputs). [README history](README_HISTORY.md) and [project status history](PROJECT_STATUS_HISTORY.md) preserve the earlier snapshot and its evidence.
 

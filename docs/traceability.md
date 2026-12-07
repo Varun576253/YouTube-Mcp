@@ -9,7 +9,7 @@
 | SK-02, SK-04 and SK-05 | [Skill harness](../scripts/evaluate_skills.py), [skill tests](../tests/test_skills.py), [knowledge and path check](../scripts/validate_repository.py) | [local-check](../skills/local-check/SKILL.md), [brain-refine](../skills/brain/brain-refine/SKILL.md), [brain-query](../skills/brain/brain-query/SKILL.md), [Stage 2 review](../brain/projects/youtube-mcp/stage-2-design-review.md) |
 | TQ-3–TQ-8 | [System tests](../tests/test_mcp.py), [regression tests](../tests/test_regressions.py), [defect log](defects.md) | [Testing plan and results](testing.md), [submission verification](evidence/submission_verification_20261207.json), [workflow note](../brain/resources/12-workflow.md) |
 
-The original work-item issue and PR links below refer to the repository where the earlier work was tracked.
+The issue and PR links below are original records from the [historical repository](work_items.md#november-work-item-history). The December entries above link to the current project artifacts.
 
 Issues below are real GitHub objects created for this delivery. One review PR contains the implementation and evidence; original planned PR-01..08 identifiers are not eight historical PRs. Codex (AI) prepared changes, @Varun576253 owns the project, and independent human stage review remains pending.
 

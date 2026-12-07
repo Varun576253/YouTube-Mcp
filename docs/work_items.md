@@ -1,5 +1,13 @@
 # Work items and actual GitHub links
 
+## Current project and historical evidence
+
+The current code and course submission are in [Varun576253/YouTube-Mcp](https://github.com/Varun576253/YouTube-Mcp). See the [testing report](testing.md) for current evidence and the [submission Actions run](https://github.com/Varun576253/YouTube-Mcp/actions/runs/47880803012) for hosted validation of commit `69e8ac0`.
+
+The November issue numbers, pull requests, and Actions runs belong to [Varun576253/youtube-video-intelligence-mcp](https://github.com/Varun576253/youtube-video-intelligence-mcp). The [historical issue map](remote_links.json) preserves their original destinations. The project matrices retain those links as source evidence.
+
+## November work-item history
+
 The original ISSUE-01..08 work packages now map to actual GitHub issues below. Original PR-01..08 references were planned placeholders; the delivery uses one implementation review PR, not eight invented historical PRs. Accountable owner: @Varun576253. Codex (AI) prepared implementation changes; independent human review remains pending.
 
 | Actual issue | Actual review PR | Work / evidence | Contributor assignment |
@@ -15,6 +23,6 @@ The original ISSUE-01..08 work packages now map to actual GitHub issues below. O
 
 When a remote is authorized, create real issues for these work packages and each significant defect, then replace placeholders with verified URLs. Use codex/ branches, meaningful incremental changes and PRs for code, skills and brain. Every PR needs passing CI and an independent human review; configure branch protection outside local files. Do not tag a release until Review acceptance is actually recorded.
 
-Actual remote issue map: [remote_links.json](remote_links.json). Repository: [YouTube MCP](https://github.com/Varun576253/youtube-video-intelligence-mcp). All issues were created on 2026-11-09 local time; no earlier GitHub history or human approval is claimed.
+The issues in this table were created on 9 November 2026, local time.
 
-Hosted offline CI: [passing run](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/42517272930). The independent human reviewer is still unassigned; issue assignment to the owner is not review acceptance.
+The [historical offline CI run](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/42517272930) passed. Independent human sign-off is recorded separately from issue ownership.

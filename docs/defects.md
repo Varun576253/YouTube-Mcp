@@ -9,7 +9,7 @@
 
 ## Earlier defects
 
-Recorded by Codex (AI), 2026-11-09. Local defect IDs now map to real GitHub issues created for this delivery; they are not historical incident records. No production incident or human triage is claimed.
+Recorded by Codex (AI), 9 November 2026. The issue links below point to the [historical repository](work_items.md#november-work-item-history). The regression names identify the corresponding tests in this checkout.
 
 | ID | Trigger / previous gap | Severity | Fix | Regression evidence |
 |---|---|---|---|---|

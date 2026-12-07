@@ -4,11 +4,13 @@
 
 The local MCP preview retrieved real YouTube results. The trusted terminal save flow passed with a mocked YouTube API, including channel binding, approval, verification of saved order and safe replay. An account-owner-approved live save remains to be verified. Follow the [live playlist runbook](docs/run_on_this_laptop.md#human-approval-and-live-work) for setup and approval. The dated baseline below records the earlier state of the project.
 
-## 21 November 2026 baseline
+The Design and Testing submission is on [YouTube-Mcp](https://github.com/Varun576253/YouTube-Mcp). The [testing report](docs/testing.md) records the current submission evidence, and [GitHub Actions](https://github.com/Varun576253/YouTube-Mcp/actions/runs/47880803012) passed on submission commit `69e8ac0`.
+
+## 21 November 2026 baseline in the historical repository
 
 Updated 21 November 2026, Asia/Kolkata. Team: **Mega Knight**. [Confirmed roster](docs/team.md).
 
-**Laptop setup, all 155 automated tests, the scripted MCP demo and ten skill scenarios pass. Human/live acceptance remains incomplete.** The authorized follow-up is published on `codex/megaknight-local-verification` in [draft PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24). Consult its checks for current hosted CI. See [laptop verification](docs/local_verification_20261121.md) and the [publication record](docs/evidence/publication_20261121.json).
+The November laptop setup passed 155 automated tests, the scripted MCP demo, and ten skill scenarios. The follow-up was published in [historical draft PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24). See the [November laptop verification](docs/local_verification_20261121.md) and its [publication record](docs/evidence/publication_20261121.json).
 
 ## Evidence now verified
 
@@ -28,7 +30,7 @@ FR-1 video similarity, FR-2 channel similarity, FR-3 recommendations, FR-4 bound
 
 The strict fixture proposal contains 1140 seconds within a 7200-second upper bound and discloses the 6060-second shortfall. Successful synthetic creation tests use labelled consent doubles. No real human approval or live playlist creation is claimed.
 
-## Next steps that remain
+## Next steps recorded in November
 
 1. Review the [passing laptop evidence](docs/local_verification_20261121.md). Use ordinary PowerShell for future MCP/asyncio checks.
 2. Merge the generated Codex snippet, reload MCP tools and save an actual conversational demonstration.
@@ -39,7 +41,7 @@ The strict fixture proposal contains 1140 seconds within a 7200-second upper bou
 
 ## Read next
 
-[Current handback](docs/followup_20261121.md), [runbook](docs/run_on_this_laptop.md), [viva guide](docs/viva_guide.md), [SRS alignment](docs/srs_alignment.md), [validation](docs/validation.md), [review checklist](docs/review_handoff.md).
+[November handback](docs/followup_20261121.md), [runbook](docs/run_on_this_laptop.md), [viva guide](docs/viva_guide.md), [SRS alignment](docs/srs_alignment.md), [validation](docs/validation.md), [review checklist](docs/review_handoff.md).
 
 The [earlier status snapshot](PROJECT_STATUS_HISTORY.md) preserves the previous delivery record. Its unmerged/114-test/pending-hosted-CI statements are historical. The user selected ChatGPT/Codex on this laptop and explicitly retained the unresolved live gate.
 
