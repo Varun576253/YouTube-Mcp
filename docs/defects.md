@@ -1,5 +1,14 @@
 # Defects and regression record
 
+## December 2026 submission regressions
+
+| ID | Previous behavior | Fix and regression evidence |
+| --- | --- | --- |
+| DEF-25 | Topic playlist previews used fictional videos; the live provider could never save the approved playlist. | Live previews carry real watch links and preserve YouTube's order. The trusted terminal verifies the bound channel, exact approval, and saved contents. [Mocked live integration cases](../tests/test_provider.py) exercise successful saves, order mismatch, and safe replay. |
+| DEF-26 | Top-level skill discovery would silently omit the two Second Brain skills at their rubric paths. | [Repository validation](../scripts/validate_repository.py) requires the five exact paths, and [skill tests](../tests/test_skills.py) inspect nested skill files. |
+
+## Earlier defects
+
 Recorded by Codex (AI), 2026-11-09. Local defect IDs now map to real GitHub issues created for this delivery; they are not historical incident records. No production incident or human triage is claimed.
 
 | ID | Trigger / previous gap | Severity | Fix | Regression evidence |

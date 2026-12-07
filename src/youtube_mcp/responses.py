@@ -37,7 +37,7 @@ def error_code(error):
 RECOVERY = {
     "POLICY_GATED": "Use synthetic fixtures until provider permission and release review are recorded.",
     "AUTH_REQUIRED": "Reauthorize in the trusted local terminal; never send credentials in chat.",
-    "INSUFFICIENT_SCOPE": "Enable write consent in the trusted auth CLI when the live gate is resolved.",
+    "INSUFFICIENT_SCOPE": "Run youtube-approve auth --write in the trusted terminal for the same profile.",
     "QUOTA_EXCEEDED": "Reduce the workflow or wait for Pacific midnight; inspect the local quota resource.",
     "RATE_LIMITED": "Stop this workflow and try later. No automatic retries were made.",
     "CHANNEL_REQUIRED": "The authorized account needs a YouTube channel before playlist creation.",

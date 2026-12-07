@@ -1,6 +1,6 @@
 # Run Mega Knight on this laptop
 
-Use the existing local stdio server through ChatGPT/Codex. Start in the `youtube-video-intelligence-mcp` folder. Python 3.12 or newer is required. The default demonstration uses invented fixture videos and needs no Google account, API key or YouTube quota.
+Use the local stdio server through ChatGPT/Codex. Start in the `youtube-video-intelligence-mcp` folder. Python 3.12 or newer is required. The fixture demo uses invented videos. The live setup below uses your YouTube account and gives you clickable video and playlist links.
 
 ## Install
 
@@ -62,9 +62,27 @@ The scripted demonstration uses the official SDK client. It is useful engineerin
 
 ## Human approval and live work
 
-Follow [operations](operations.md) and [review handoff](review_handoff.md) for the exact approval procedure. A human must review the fresh proposal and personally use the trusted terminal. The coding agent must not type the approval hash, edit approval records or act as the human. A model with unrestricted access to the database can defeat this local boundary; deployment isolation is still pending.
+1. In your own PowerShell window, set the live database and client JSON paths. If the read-only account test already passed for `personal`, keep that profile. If you have yet to authorize the profile, run the auth command below without `--write` first. Use the same Google account and channel for both sign-ins. For an External OAuth app, list the `https://www.googleapis.com/auth/youtube.force-ssl` scope under Google Auth Platform → Data Access.
 
-Live derived functions and all live commits remain disabled by the SRS and the user's instruction. No configuration snippet enables them. Real OAuth, provider permission, isolated approval deployment and account-owner consent require separate evidence before live completion can be claimed.
+   ```powershell
+   $ytPrivateDir = Join-Path $env:LOCALAPPDATA 'MegaKnightYouTubeMCP'
+   $ytClientFile = Join-Path $ytPrivateDir 'youtube-client.json'
+   $env:YOUTUBE_MCP_DB = Join-Path $ytPrivateDir 'live-playlists.sqlite'
+
+   & '.\.venv\Scripts\youtube-approve.exe' auth --write --account personal --client-secrets $ytClientFile
+   ```
+
+2. Generate the live client entry with `& '.\.venv\Scripts\python.exe' scripts/configure_client.py --live-account personal --state-dir $ytPrivateDir`. Add `tmp/client/codex_mcp_live.toml` to your Codex config if `megaknight-youtube-live` is absent, then restart the client. The existing `megaknight-youtube` entry serves the fixture demo.
+3. In a new local Codex chat, ask “Use `megaknight-youtube-live` to find videos for beginner Python functions. Preview a private playlist under 45 minutes total, with each video under 15 minutes. Show the clickable video links and the proposal ID.” For a language requirement, specify it in the request. YouTube results with unknown language are excluded when a language is required.
+4. In the PowerShell window from step 1, replace `PROPOSAL_ID` with the ID from ChatGPT. Review the channel, title, visibility and every item in the terminal. Type the hash shown in that same terminal to save the preview before it expires.
+
+   ```powershell
+   & '.\.venv\Scripts\youtube-approve.exe' approve 'PROPOSAL_ID' --account personal
+   ```
+
+5. Open the resulting `playlist_url` or ask ChatGPT to call `get_operation_status` on the live server with the proposal ID. A completed operation confirms the contents and order against YouTube. If the operation needs reconciliation, open the returned playlist link when available and inspect what was saved.
+
+The live playlist path preserves YouTube's own relevance order and applies the request's constraints. Local similarity scoring, library recommendations, and library analytics remain available with fixtures. The MCP server uses the read credential; the terminal rechecks the bound channel with the write credential. Keep the approval terminal and write credential outside the model's tool access. See [operations](operations.md) for scope, expiry and recovery.
 
 ## Common problems
 

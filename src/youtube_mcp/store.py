@@ -175,6 +175,18 @@ class Store:
         return None
 
     @serialized
+    def record_approval(self, identifier, approval):
+        with self.db:
+            updated = self.db.execute(
+                """INSERT INTO state VALUES ('approval', ?, ?)
+                ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data
+                WHERE json_extract(state.data, '$.consumed_at') IS NULL""",
+                (identifier, json.dumps(approval)),
+            )
+            if not updated.rowcount:
+                raise DomainError("APPROVAL_REQUIRED", "Approval already used; inspect the saved operation")
+
+    @serialized
     def claim_operation(self, identifier, operation, expected_hash):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")

@@ -15,6 +15,9 @@ from .models import Video, duration
 
 READ_SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
 WRITE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+READ_CREDENTIALS = "youtube-mcp"
+WRITE_CREDENTIALS = "youtube-mcp-playlist-write"
+CHANNEL_BINDING = "youtube-mcp-identity"
 
 
 def secure_credential_store():
@@ -52,7 +55,7 @@ class Provider(Protocol):
     timeout: Callable
 
     def videos(self, identifiers: list[str]) -> list[Video]: ...
-    def search(self, query: str) -> list[Video]: ...
+    def search(self, query: str, *, language: str | None = None) -> list[Video]: ...
     def channel(self, kind: str, reference: str) -> dict: ...
     def uploads(self, channel_id: str) -> list[Video]: ...
     def library(self, source: str, playlist_id: str | None = None) -> list[Video]: ...
@@ -102,7 +105,7 @@ class FakeProvider:
         self.calls.append("videos")
         return [v for v in self.data if v.id in identifiers]
 
-    def search(self, query):
+    def search(self, query, *, language=None):
         self.meter("search_calls", 2)
         self.meter("general_units", 2)
         self.calls.append("search")
@@ -181,9 +184,11 @@ class LiveProvider:
 
     live = True
 
-    def __init__(self, account, transport=None):
+    def __init__(self, account, transport=None, *, credential_service=READ_CREDENTIALS, credentials=None):
         self.account = account
         self.transport = transport
+        self.credential_service = credential_service
+        self._credentials = credentials
         self.timeout = lambda: 30
         self.meter = lambda bucket, cost: None
         self.coverage = ContextVar("live_coverage", default=None)
@@ -192,6 +197,40 @@ class LiveProvider:
         self.quota_exhausted = lambda: None
         self.authorization_failed = lambda: None
 
+    def _credential_value(self, service):
+        try:
+            secure_credential_store()
+            return keyring.get_password(service, self.account)
+        except Exception:  # noqa: BLE001 - OS backend failures contain sensitive details
+            raise ProviderError(
+                "OS credential store unavailable; configure a supported vault", "AUTH_REQUIRED"
+            ) from None
+
+    def bound_channel(self):
+        identity = self._credential_value(CHANNEL_BINDING)
+        if not identity:
+            raise ProviderError("Authorize and bind a YouTube channel in the local terminal", "AUTH_REQUIRED")
+        return identity
+
+    def _read_credentials(self):
+        raw = self._credential_value(self.credential_service)
+        if not raw:
+            raise ProviderError("OAuth authorization required; run the local auth CLI", "AUTH_REQUIRED")
+        try:
+            return Credentials.from_authorized_user_info(json.loads(raw))
+        except (ValueError, TypeError, KeyError):
+            raise ProviderError(
+                "Invalid stored authorization; reauthorize locally", "AUTH_REQUIRED"
+            ) from None
+
+    def prepare_playlist_write(self, expected_channel):
+        self._credentials = self._read_credentials()
+        if self.credential_service != WRITE_CREDENTIALS or not self._credentials.has_scopes([WRITE_SCOPE]):
+            raise ProviderError("Incremental write authorization required", "INSUFFICIENT_SCOPE")
+        if self.bound_channel() != expected_channel:
+            raise ProviderError("The bound channel changed; generate a new preview", "ACCOUNT_MISMATCH")
+        self.verify_identity(expected_channel)
+
     def _request(self, endpoint, params=None, body=None):
         from .store import Store
 
@@ -199,25 +238,13 @@ class LiveProvider:
             raise ProviderError("quotaExceeded")
         if endpoint not in {"videos", "channels", "search", "subscriptions", "playlistItems", "playlists"}:
             raise ProviderError("Unsupported API operation", "INVALID_INPUT")
-        try:
-            secure_credential_store()
-            raw = keyring.get_password("youtube-mcp", self.account)
-        except Exception:  # noqa: BLE001 - OS backend failures contain sensitive details
-            raise ProviderError(
-                "OS credential store unavailable; configure a supported vault", "AUTH_REQUIRED"
-            ) from None
-        if not raw:
-            raise ProviderError("OAuth authorization required; run the local auth CLI", "AUTH_REQUIRED")
-        try:
-            credentials = Credentials.from_authorized_user_info(json.loads(raw))
-        except (ValueError, TypeError, KeyError):
-            raise ProviderError(
-                "Invalid stored authorization; reauthorize locally", "AUTH_REQUIRED"
-            ) from None
+        if body is not None and self.credential_service != WRITE_CREDENTIALS:
+            raise ProviderError("Incremental write authorization required", "INSUFFICIENT_SCOPE")
+        credentials = self._credentials if self._credentials is not None else self._read_credentials()
         if not credentials.valid:
             try:
                 credentials.refresh(lambda *a, **kw: Request()(*a, **{**kw, "timeout": self.timeout()}))
-                keyring.set_password("youtube-mcp", self.account, credentials.to_json())
+                keyring.set_password(self.credential_service, self.account, credentials.to_json())
             except Exception:  # noqa: BLE001 - sanitize third-party credential errors
                 self.authorization_failed()
                 raise ProviderError("OAuth refresh failed; reauthorize locally", "AUTH_REQUIRED") from None
@@ -337,10 +364,15 @@ class LiveProvider:
         )
         return self.videos([x["contentDetails"]["videoId"] for x in page.get("items", [])][:5])
 
-    def search(self, query):
-        rows = self._pages("search", {"part": "snippet", "q": query[:200], "type": "video"})
+    def search(self, query, *, language=None):
+        params = {"part": "snippet", "q": query[:200], "type": "video", "order": "relevance"}
+        if language:
+            params["relevanceLanguage"] = language
+        rows = self._pages("search", params)
         info = self.page_info.get() or {}
-        videos = self.videos([row["id"]["videoId"] for row in rows])
+        ordered_ids = list(dict.fromkeys(row["id"]["videoId"] for row in rows))
+        by_id = {video.id: video for video in self.videos(ordered_ids)}
+        videos = [by_id[identifier] for identifier in ordered_ids if identifier in by_id]
         self.coverage.set(
             {
                 **(self.coverage.get() or {}),
@@ -431,3 +463,12 @@ class LiveProvider:
             {"part": "snippet"},
             {"snippet": {"playlistId": playlist, "resourceId": {"kind": "youtube#video", "videoId": video}}},
         )
+
+    def playlist_video_ids(self, playlist):
+        response = self._request(
+            "playlistItems", {"part": "snippet", "playlistId": playlist, "maxResults": 50}
+        )
+        if response.get("nextPageToken"):
+            raise ProviderError("Playlist contents changed during verification")
+        items = sorted(response["items"], key=lambda row: row["snippet"]["position"])
+        return [row["snippet"]["resourceId"]["videoId"] for row in items]

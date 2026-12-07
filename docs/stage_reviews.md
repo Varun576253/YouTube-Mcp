@@ -1,5 +1,7 @@
 # Stage-review evidence
 
+The current submission notes are in the vault: [Stage 2 design review](../brain/projects/youtube-mcp/stage-2-design-review.md) and [Stage 3 testing review](../brain/projects/youtube-mcp/stage-3-testing-review.md). The [testing report](testing.md) links the current execution evidence. The records below describe earlier verification.
+
 ## Current verification on 21 November 2026
 
 The main revision `20bafcbec52822ae807c7a609c4338646eff2e72` is merged. [Hosted run 44899467257](https://github.com/Varun576253/youtube-video-intelligence-mcp/actions/runs/44899467257) passed all required steps with 139 tests, 97.39% line coverage and eight skill scenarios. [Current laptop verification](local_verification_20261121.md) records 155 passing tests, 97.29% line coverage, all nine engineering checks, a passing scripted MCP demo and ten passing skill scenarios in ordinary PowerShell. These follow-up changes are published in [PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24); the baseline hosted run covers the earlier main revision. Current follow-up CI is shown on the PR. The [supplied team roster](team.md) and [final SRS alignment](srs_alignment.md) now apply. All human stage decisions and live gates remain pending. Earlier entries below are historical and do not describe the current merge or CI status.

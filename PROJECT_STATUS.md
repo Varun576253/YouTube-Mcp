@@ -1,5 +1,11 @@
 # Project status and remaining work
 
+## Live playlist workflow on 7 December 2026
+
+The local MCP preview retrieved real YouTube results. The trusted terminal save flow passed with a mocked YouTube API, including channel binding, approval, verification of saved order and safe replay. An account-owner-approved live save remains to be verified. Follow the [live playlist runbook](docs/run_on_this_laptop.md#human-approval-and-live-work) for setup and approval. The dated baseline below records the earlier state of the project.
+
+## 21 November 2026 baseline
+
 Updated 21 November 2026, Asia/Kolkata. Team: **Mega Knight**. [Confirmed roster](docs/team.md).
 
 **Laptop setup, all 155 automated tests, the scripted MCP demo and ten skill scenarios pass. Human/live acceptance remains incomplete.** The authorized follow-up is published on `codex/megaknight-local-verification` in [draft PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24). Consult its checks for current hosted CI. See [laptop verification](docs/local_verification_20261121.md) and the [publication record](docs/evidence/publication_20261121.json).

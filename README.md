@@ -2,9 +2,14 @@
 
 A local Python MCP server for finding related educational videos, comparing channels, making recommendations, analyzing available library metadata and preparing constrained playlists. The AI client handles the conversation; the server checks the rules and controls provider access.
 
-**Current scope:** all five workflows exist in synthetic fixture mode. An official YouTube Data API adapter is implemented and mock tested. Live derived features and all live playlist commits remain gated. The supplied SRS is not satisfied as a complete live release merely because fixture tests pass.
+**Current scope:** all five workflows exist in synthetic fixture mode. Live playlist previews fetch real YouTube videos, and the account owner can save the exact private playlist in the trusted approval terminal. Live similarity scoring and derived library workflows remain gated. See the [live playlist setup](docs/run_on_this_laptop.md#human-approval-and-live-work).
 
 Start with [run on this laptop](docs/run_on_this_laptop.md), [project status](PROJECT_STATUS.md), [viva guide](docs/viva_guide.md) and [team](docs/team.md).
+
+## Course submissions
+
+- **Submission 2 (Design)** — [Architecture and UML](docs/architecture.md), [ADRs](docs/adr), [brain-refine](skills/brain/brain-refine/SKILL.md), [brain-query](skills/brain/brain-query/SKILL.md), [local-check](skills/local-check/SKILL.md), and the [Stage 2 vault review](brain/projects/youtube-mcp/stage-2-design-review.md).
+- **Submission 3 (Testing)** — [Automated tests](tests), [test plan and results](docs/testing.md), [product skill](skills/video-to-playlist/SKILL.md), [defect log](docs/defects.md), [traceability](docs/traceability.md), and the [Stage 3 vault review](brain/projects/youtube-mcp/stage-3-testing-review.md).
 
 ## Quick start on Windows
 
@@ -55,5 +60,5 @@ The scripted demo verifies discovery, recommendations, analysis, a strict Englis
 - [Second Brain](brain/index.md), [product skill](skills/video-to-playlist/SKILL.md) and the other four skills.
 - [Current local follow-up](docs/followup_20261121.md), [human review handoff](docs/review_handoff.md), [live release prerequisites](docs/live_release_handoff.md).
 
-The source documents supplied for this continuation are preserved unchanged under `inputs/`. Earlier README and status statements are retained as historical snapshots. This local directory was retrieved as a text source snapshot because cloning was unavailable; it has no Git history. The authorized follow-up is published in [draft PR #24](https://github.com/Varun576253/youtube-video-intelligence-mcp/pull/24) on `codex/megaknight-local-verification`, with the existing remote history and original binaries preserved. No merge or release is authorized.
+The original project documents are preserved unchanged under [inputs](inputs). [README history](README_HISTORY.md) and [project status history](PROJECT_STATUS_HISTORY.md) preserve the earlier snapshot and its evidence.
 

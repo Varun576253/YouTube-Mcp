@@ -39,9 +39,12 @@ def budgeted(method):
 
 
 class Service:
-    def __init__(self, provider: Provider | None = None, store: Store | None = None):
+    def __init__(
+        self, provider: Provider | None = None, store: Store | None = None, *, allow_live_writes=False
+    ):
         self.provider = provider or FakeProvider()
         self.store = store or Store()
+        self.allow_live_writes = allow_live_writes
         self.limits = {
             "search_calls": int(os.getenv("YOUTUBE_MCP_SEARCH_LIMIT", "100")),
             "general_units": int(os.getenv("YOUTUBE_MCP_GENERAL_LIMIT", "10000")),
@@ -351,32 +354,44 @@ class Service:
 
     @budgeted
     def propose_playlist(self, constraints: Constraints, title="Learning playlist"):
-        self.derived()
         if not 1 <= len(title) <= 150:
             raise ValueError("title must contain 1..150 characters")
         if constraints.min_total_seconds > constraints.total_seconds:
             raise ValueError("Minimum fill exceeds upper bound")
         # Reserve the full read + potential writes before first call; no surprise later quota requirement.
         self.reserve(general=4 + 50 * (1 + constraints.max_items), search=2)
+        live = self.provider.live
+        channel_id = self.provider.verify_identity(self.provider.bound_channel()) if live else None
         query = constraints.topic
         if constraints.seed_reference:
             seed = self.provider.videos([video_id(constraints.seed_reference)])
             if not seed:
                 raise ValueError("Seed video unavailable")
-            query = query or seed[0].document()
-        candidates = self.provider.search(query)[:100]
+            query = query or (seed[0].title if live else seed[0].document())
+        candidates = (
+            self.provider.search(query, language=constraints.language)
+            if live
+            else self.provider.search(query)
+        )[:100]
         candidates = list({v.id: v for v in candidates}.values())
+        # Preserve the official relevance order in live mode. Local similarity scores use fixtures only.
+        ordered = (
+            (v.model_dump(mode="json") for v in candidates)
+            if live
+            else (row["video"] for row in rank(query, candidates) if row["score"] > 0)
+        )
         chosen, total = [], 0
-        for row in rank(query, candidates):
-            v = row["video"]
+        for v in ordered:
             if (
-                row["score"] <= 0
-                or v["duration_seconds"] is None
+                v["duration_seconds"] is None
                 or v["duration_seconds"] > constraints.max_video_seconds
                 or v["live_status"] != "none"
             ):
                 continue
-            if constraints.language and v["language"] != constraints.language:
+            language = v["language"]
+            if live and language:
+                language = language.lower().split("-", 1)[0]
+            if constraints.language and language != constraints.language:
                 continue
             if (
                 total + v["duration_seconds"] <= constraints.total_seconds
@@ -391,7 +406,7 @@ class Service:
         proposal = {
             "id": str(uuid.uuid4()),
             "account": self.provider.account,
-            "provider_mode": "live" if self.provider.live else "synthetic",
+            "provider_mode": "live" if live else "synthetic",
             "expires": time.time() + 900,
             "title": title,
             "privacy": "private",
@@ -403,11 +418,17 @@ class Service:
             "metadata_expires_at": time.time() + 86400,
             "constraint_report": {
                 "satisfied": True,
-                "selection": "greedy by relevance; not globally optimal",
+                "selection": (
+                    "YouTube Data API relevance order with requested filters"
+                    if live
+                    else "greedy by relevance; not globally optimal"
+                ),
                 "language_basis": "declared metadata only",
                 "underfill_reason": "bounded eligible candidates, relevance order and hard limits",
             },
         }
+        if live:
+            proposal["channel_id"] = channel_id
         proposal["hash"] = self.digest(proposal)
         self.store.put("proposal", proposal["id"], proposal)
         return proposal
@@ -437,10 +458,6 @@ class Service:
 
     @budgeted
     def create_playlist(self, proposal_id, operation_id=None):
-        if self.provider.live:
-            raise ValueError(
-                "Live commits disabled until verified account binding and release gates complete"
-            )
         operation_id = operation_id or proposal_id
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", operation_id):
             raise ValueError("Invalid operation identifier")
@@ -454,6 +471,11 @@ class Service:
                 raise ValueError("Operation identifier already bound to another proposal")
             return existing
         proposal = self.owned_record("proposal", proposal_id)
+        live = self.provider.live
+        if live and not self.allow_live_writes:
+            raise DomainError(
+                "APPROVAL_REQUIRED", "Review and save the live proposal in the trusted terminal"
+            )
         try:
             approval = self.store.get("approval", proposal_id)
         except ValueError:
@@ -462,7 +484,9 @@ class Service:
             raise DomainError("PROPOSAL_EXPIRED", "Proposal expired; generate a fresh preview")
         if self.digest(proposal) != proposal.get("hash") or approval.get("hash") != proposal.get("hash"):
             raise DomainError("STALE_PROPOSAL", "Proposal or approval hash changed; generate a fresh preview")
-        self.reserve(general=2 + 50 * (1 + len(proposal["videos"])))
+        self.reserve(general=(3 if live else 2) + 50 * (1 + len(proposal["videos"])))
+        if live:
+            self.provider.prepare_playlist_write(proposal["channel_id"])
         refreshed = self.provider.videos([v["id"] for v in proposal["videos"]])
         current = {v.id: v.model_dump(mode="json") for v in refreshed}
         if any(current.get(v["id"]) != v for v in proposal["videos"]):
@@ -473,7 +497,7 @@ class Service:
             "id": operation_id,
             "proposal_id": proposal_id,
             "account": self.provider.account,
-            "provider_mode": "live" if self.provider.live else "synthetic",
+            "provider_mode": "live" if live else "synthetic",
             "status": "creating",
             "playlist_id": None,
             "inserted": [],
@@ -484,11 +508,13 @@ class Service:
             "synthetic_reference": None,
             "started_at": time.time(),
         }
+        if live:
+            operation["channel_id"] = proposal["channel_id"]
         # Claim proposal atomically across MCP processes before any write.
         self.store.claim_operation(proposal_id, operation, proposal["hash"])
         try:
             operation["playlist_id"] = self.provider.create(proposal["title"])
-            if self.provider.live:
+            if live:
                 operation["playlist_url"] = (
                     "https://www.youtube.com/playlist?list=" + operation["playlist_id"]
                 )
@@ -505,6 +531,8 @@ class Service:
                 operation["pending_video_ids"].remove(video["id"])
                 operation["attempted_video"] = None
                 self.store.put("operation", operation_id, operation)
+            if live and self.provider.playlist_video_ids(operation["playlist_id"]) != operation["inserted"]:
+                raise ValueError("YouTube did not confirm the approved order and contents")
             operation["status"] = "complete"
         except Exception:  # noqa: BLE001 - any uncertain write must stop without retry
             operation["status"] = "needs_reconciliation"

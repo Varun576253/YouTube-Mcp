@@ -47,3 +47,14 @@ def test_client_toml_preserves_non_bmp_paths(tmp_path):
     assert native["cwd"] == root.as_posix()
     assert native["env"] == server["env"]
     assert not state.exists()
+
+
+def test_live_client_config_has_own_profile_and_database(tmp_path):
+    document, toml = config.configurations(tmp_path, tmp_path / "private", live_account="personal")
+    native = tomllib.loads(toml)["mcp_servers"]["megaknight-youtube-live"]
+    assert native["env"] == document["mcpServers"]["megaknight-youtube-live"]["env"]
+    assert native["env"] == {
+        "YOUTUBE_MCP_LIVE": "1",
+        "YOUTUBE_MCP_ACCOUNT": "personal",
+        "YOUTUBE_MCP_DB": (tmp_path / "private" / "live-playlists.sqlite").as_posix(),
+    }

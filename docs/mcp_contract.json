@@ -636,7 +636,7 @@
       {
         "name": "propose_playlist",
         "title": null,
-        "description": "Preview only. Trusted human must approve frozen hash using separate local terminal.",
+        "description": "Preview a constrained playlist. Live previews contain YouTube links and require terminal approval.",
         "input_schema": {
           "type": "object",
           "$defs": {
@@ -736,7 +736,7 @@
       {
         "name": "create_playlist",
         "title": null,
-        "description": "Execute a previously human-approved proposal; never accepts an LLM confirmation boolean.",
+        "description": "Create an approved demo playlist or retrieve a live operation saved by the human in the terminal.",
         "input_schema": {
           "type": "object",
           "properties": {

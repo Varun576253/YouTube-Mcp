@@ -18,3 +18,5 @@ PARA: inbox / projects / areas / resources / archive.
 - [13-policy-recheck](resources/13-policy-recheck.md)
 
 - [21 November local continuation](projects/youtube-mcp/ai-session-20261121.md)
+- [Stage 2 design review](projects/youtube-mcp/stage-2-design-review.md)
+- [Stage 3 testing review](projects/youtube-mcp/stage-3-testing-review.md)

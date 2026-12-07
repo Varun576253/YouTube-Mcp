@@ -189,7 +189,7 @@ def test_owner_and_mode_scoping(service):
     with pytest.raises(ValueError, match="another account"):
         service.owned_record("proposal", p["id"])
     live = Service(LiveProvider("synthetic-account"), service.store)
-    with pytest.raises(ValueError, match="Live commits disabled"):
+    with pytest.raises(ValueError, match="another account or provider mode"):
         live.create_playlist(p["id"])
 
 

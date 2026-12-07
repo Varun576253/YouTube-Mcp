@@ -1,10 +1,10 @@
 # Current laptop setup
 
-The former installed connection described below belongs to the original developer machine. On this laptop, use [the current runbook](run_on_this_laptop.md) and generated client snippets. No connection is claimed installed here.
+The historical installed connection described below belongs to the original developer machine. Use [the current runbook](run_on_this_laptop.md) for the live and fixture client snippets.
 
 # Setup, privacy and recovery
 
-Use Python 3.12. A local OS account needs a private state directory outside the repository and OneDrive/shared folders. The model host must not have shell/filesystem access to the approval terminal, ledger or credential store. This workspace gives the agent unrestricted shell access, so it cannot establish that isolation; live commits remain unconditionally disabled. Synthetic tests use only temporary ledgers and synthetic consent doubles. Do not give an agent permission to run `youtube-approve approve`.
+Use Python 3.12. A local OS account needs a private state directory outside the repository and OneDrive/shared folders. Keep the trusted terminal and write credential outside the model's shell and filesystem access. The live MCP server prepares proposals with the read credential and reads operation status. Only the human-operated terminal runs `youtube-approve approve` to create a live playlist. Unrestricted model access to the OS credential store or trusted runtime defeats this boundary. Synthetic tests use temporary ledgers and synthetic consent doubles.
 
 PowerShell clean setup:
 
@@ -39,7 +39,7 @@ Some hosts do not support `cwd`; the editable install and absolute interpreter m
 
 For an independently authorized read-only live test, the human operator configures their Google project, enables YouTube Data API v3, creates a Desktop OAuth client, and places its JSON outside source/model-accessible paths. The trusted operator runs `youtube-approve auth --account PROFILE --client-secrets C:/PRIVATE/client.json`. The installed-app flow uses explicit PKCE, library state validation, a 127.0.0.1 loopback listener and 180-second timeout. Credentials and authenticated YouTube channel ID go into the OS keyring. Supported auth storage is Windows Credential Manager, macOS Keychain or Linux SecretService; no plaintext fallback. External Testing refresh tokens may expire after seven days; reauthorization is expected. Browser OAuth and OS-vault integration have only mocked tests here.
 
-Readonly is requested first. `--write` requests additional youtube.force-ssl consent only when a future release is cleared for writes; Google has no playlist-only scope. Reauthorization under an alias binds its actual channel; callers must verify that binding before account operations. Current live derived tools and all live commits refuse before API calls regardless of granted scopes. No environment switch bypasses the commit gate. Basic live get_video is opt-in with YOUTUBE_MCP_LIVE=1 and YOUTUBE_MCP_ACCOUNT; the separate smoke script verifies actual channel identity first.
+Read-only OAuth is requested first. `auth --write` requests additional `youtube.force-ssl` consent and stores the resulting credential under a separate vault entry for the same verified channel. Live MCP uses `YOUTUBE_MCP_LIVE=1` and `YOUTUBE_MCP_ACCOUNT`. Playlist previews search the official API in YouTube's relevance order, show watch links, and bind the exact selection to the verified channel. Local similarity scores and derived library tools stay gated for live data. The terminal rechecks channel binding, write scope, and video metadata, claims the operation once, writes the private playlist, and verifies its order and contents. The read-only smoke script remains available independently.
 
 Human synthetic demonstration only: after independently inspecting the preview, the human may run `youtube-approve approve PROPOSAL_ID --account synthetic-account` in their trusted terminal. The command requires a TTY and the exact hash. `youtube-approve reject PROPOSAL_ID` records rejection; revision requires a new proposal. Rejected, expired, altered, foreign-profile and consumed approvals cannot create another operation. Approval consumption and operation claim are atomic. The agent has not performed any real terminal approval.
 

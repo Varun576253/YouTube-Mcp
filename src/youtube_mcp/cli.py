@@ -8,7 +8,15 @@ import time
 import keyring
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-from .providers import READ_SCOPE, WRITE_SCOPE, LiveProvider
+from .providers import (
+    CHANNEL_BINDING,
+    READ_CREDENTIALS,
+    READ_SCOPE,
+    WRITE_CREDENTIALS,
+    WRITE_SCOPE,
+    LiveProvider,
+    ProviderError,
+)
 from .service import Service
 from .store import Store
 
@@ -33,10 +41,17 @@ def main():
             store.put("rejection", proposal["id"], {"account": args.account, "rejected_at": time.time()})
             print("Rejected. No remote write occurred. Generate a new preview to revise.")
             return
+        if proposal["provider_mode"] == "live" and (result := existing_live_operation(store, proposal)):
+            print(json.dumps(result, indent=2))
+            return
         if time.time() >= proposal["expires"] or Service.digest(proposal) != proposal["hash"]:
             parser.error("Expired or modified proposal")
         if (
-            input("After reviewing account, title and every video, type full SHA256 hash: ").strip()
+            input(
+                "To save this exact private playlist to YouTube, type its full SHA256 hash: "
+                if proposal["provider_mode"] == "live"
+                else "After reviewing account, title and every video, type full SHA256 hash: "
+            ).strip()
             != proposal["hash"]
         ):
             parser.error("Approval does not match")
@@ -44,8 +59,7 @@ def main():
             "SELECT 1 FROM state WHERE kind='rejection' AND id=?", (proposal["id"],)
         ).fetchone():
             parser.error("Rejected proposal; generate a new preview")
-        store.put(
-            "approval",
+        store.record_approval(
             proposal["id"],
             {
                 "hash": proposal["hash"],
@@ -56,7 +70,15 @@ def main():
                 "trusted_source": "interactive terminal",
             },
         )
-        print("Approved exact proposal; expires with preview.")
+        if proposal["provider_mode"] == "live":
+            provider = LiveProvider(args.account, credential_service=WRITE_CREDENTIALS)
+            try:
+                operation = Service(provider, store, allow_live_writes=True).create_playlist(proposal["id"])
+            except ProviderError as error:
+                parser.exit(1, f"{error.code}: {error}\n")
+            print(json.dumps(operation, indent=2))
+        else:
+            print("Approved exact proposal; expires with preview.")
     elif args.action == "auth":
         if not args.client_secrets:
             parser.error("--client-secrets required; keep outside repository")
@@ -69,6 +91,10 @@ def main():
             "keyring.backends.SecretService",
         }:
             parser.error("Configure a supported OS credential vault (Windows/macOS/SecretService)")
+        expected_channel = None
+        if args.write:
+            expected_channel = LiveProvider(args.account).bound_channel()
+        credential_service = WRITE_CREDENTIALS if args.write else READ_CREDENTIALS
         credentials = InstalledAppFlow.from_client_secrets_file(
             args.client_secrets, scopes, autogenerate_code_verifier=True
         ).run_local_server(
@@ -78,31 +104,44 @@ def main():
             timeout_seconds=180,
             access_type="offline",
             prompt="consent",
-            include_granted_scopes="true",
+            include_granted_scopes="true" if args.write else "false",
         )
-        keyring.set_password("youtube-mcp", args.account, credentials.to_json())
-        provider = LiveProvider(args.account)
+        if args.write and WRITE_SCOPE not in (credentials.granted_scopes or credentials.scopes or []):
+            parser.error("Google did not grant playlist write permission")
+        provider = LiveProvider(args.account, credential_service=credential_service, credentials=credentials)
         reservation = store.reserve({"general_units": 1}, {"general_units": 500})
         provider.meter = lambda bucket, cost: store.charge(reservation, bucket, cost)
         try:
-            identity = provider.verify_identity()
-            keyring.set_password("youtube-mcp-identity", args.account, identity)
+            identity = provider.verify_identity(expected_channel)
+            keyring.set_password(credential_service, args.account, credentials.to_json())
+            if not args.write:
+                keyring.set_password(CHANNEL_BINDING, args.account, identity)
         finally:
             store.release(reservation)
-        print("Credentials and verified YouTube channel binding saved in OS credential store.")
+        if args.write:
+            print("Playlist write permission saved for the verified channel in the OS credential store.")
+        else:
+            print("Credentials and verified YouTube channel binding saved in OS credential store.")
     else:
         if input("Delete local private state and account credentials? Type DELETE: ") != "DELETE":
             parser.error("Cancelled")
         store.delete_user_data(args.account)
-        try:
-            keyring.delete_password("youtube-mcp", args.account)
-        except keyring.errors.PasswordDeleteError:
-            pass
-        try:
-            keyring.delete_password("youtube-mcp-identity", args.account)
-        except keyring.errors.PasswordDeleteError:
-            pass
+        for credential_service in (READ_CREDENTIALS, WRITE_CREDENTIALS, CHANNEL_BINDING):
+            try:
+                keyring.delete_password(credential_service, args.account)
+            except keyring.errors.PasswordDeleteError:
+                pass
         print("Deleted local state and selected credential.")
+
+
+def existing_live_operation(store, proposal):
+    try:
+        operation = store.get("operation", proposal["id"])
+    except ValueError:
+        return None
+    if operation.get("account") == proposal["account"] and operation.get("provider_mode") == "live":
+        return operation
+    return None
 
 
 if __name__ == "__main__":

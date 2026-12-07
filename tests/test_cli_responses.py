@@ -81,6 +81,8 @@ def test_auth_pkce_scopes_and_channel_binding(terminal, monkeypatch, write, caps
     _, secrets, flows, invoke = terminal
 
     class Credentials:
+        granted_scopes = [cli.READ_SCOPE, cli.WRITE_SCOPE] if write else [cli.READ_SCOPE]
+
         def to_json(self):
             return "synthetic-secret-not-to-print"
 
@@ -96,19 +98,26 @@ def test_auth_pkce_scopes_and_channel_binding(terminal, monkeypatch, write, caps
     monkeypatch.setattr(cli.InstalledAppFlow, "from_client_secrets_file", factory)
 
     class Provider:
-        def __init__(self, account):
+        def __init__(self, account, **kwargs):
             pass
 
-        def verify_identity(self):
-            self.meter("general_units", 1)
+        def bound_channel(self):
             return "UC" + "x" * 22
 
+        def verify_identity(self, expected):
+            assert expected == (self.bound_channel() if write else None)
+            self.meter("general_units", 1)
+            return self.bound_channel()
+
+    if write:
+        secrets[cli.CHANNEL_BINDING, "test"] = "UC" + "x" * 22
     monkeypatch.setattr(cli, "LiveProvider", Provider)
     invoke(["auth", "--account", "test", "--client-secrets", "outside.json", *(["--write"] if write else [])])
     assert flows[0]["autogenerate_code_verifier"] is True
     assert flows[1]["bind_addr"] == "127.0.0.1"
     assert (cli.WRITE_SCOPE in flows[0]["scopes"]) == write
     assert secrets["youtube-mcp-identity", "test"].startswith("UC")
+    assert (cli.WRITE_CREDENTIALS, "test") in secrets if write else (cli.READ_CREDENTIALS, "test") in secrets
     assert "synthetic-secret-not-to-print" not in capsys.readouterr().out
 
 

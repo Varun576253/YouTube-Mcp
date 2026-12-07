@@ -40,6 +40,6 @@ def test_video_to_playlist_stage_evaluation():
 
 def test_all_skill_files_have_instructions_and_citation():
     root = Path(__file__).resolve().parents[1]
-    for path in (root / "skills").glob("*/SKILL.md"):
+    for path in (root / "skills").rglob("SKILL.md"):
         text = path.read_text(encoding="utf8")
         assert "Evaluate" in text and "brain/resources/" in text

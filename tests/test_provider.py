@@ -1,9 +1,17 @@
 import json
+import sys
 
 import httpx
 import pytest
 
-from youtube_mcp.providers import READ_SCOPE, LiveProvider, ProviderError
+from youtube_mcp.providers import (
+    CHANNEL_BINDING,
+    READ_CREDENTIALS,
+    READ_SCOPE,
+    WRITE_CREDENTIALS,
+    LiveProvider,
+    ProviderError,
+)
 
 
 class Credential:
@@ -24,7 +32,7 @@ def api(monkeypatch):
     monkeypatch.setattr(
         "youtube_mcp.providers.Credentials.from_authorized_user_info", lambda *a: Credential()
     )
-    return lambda handler: LiveProvider("fixture-account", httpx.MockTransport(handler))
+    return lambda handler, **kwargs: LiveProvider("fixture-account", httpx.MockTransport(handler), **kwargs)
 
 
 def test_official_video_adapter(api):
@@ -82,9 +90,118 @@ def test_write_private(api):
         bodies.append(json.loads(request.content))
         return httpx.Response(200, json={"id": "PLfixture"})
 
-    p = api(handler)
+    p = api(handler, credential_service=WRITE_CREDENTIALS)
     assert p.create("Demo") == "PLfixture"
     assert bodies[0]["status"]["privacyStatus"] == "private"
+
+
+@pytest.mark.parametrize("verified", [True, False])
+def test_live_proposal_terminal_save_and_mcp_url(api, monkeypatch, capsys, verified):
+    from youtube_mcp import cli
+    from youtube_mcp.models import Constraints
+    from youtube_mcp.service import Service
+    from youtube_mcp.store import Store
+
+    first, second, excluded = "vidaaaa0001", "vidaaaa0002", "vidaaaa0003"
+    channel_id = "UC" + "x" * 22
+    inserted, writes, vault_reads = [], [], []
+    store = Store(":memory:")
+
+    def vault(service, account):
+        assert account == "fixture-account"
+        vault_reads.append(service)
+        return channel_id if service == CHANNEL_BINDING else "{}"
+
+    def handler(request):
+        assert request.url.host == "www.googleapis.com"
+        endpoint = request.url.path.rsplit("/", 1)[-1]
+        if request.method == "POST":
+            body = json.loads(request.content)
+            writes.append((endpoint, body))
+            if endpoint == "playlists":
+                assert body == {
+                    "snippet": {"title": "Python practice"},
+                    "status": {"privacyStatus": "private"},
+                }
+                return httpx.Response(200, json={"id": "PLfixture"})
+            assert endpoint == "playlistItems" and body["snippet"]["playlistId"] == "PLfixture"
+            inserted.append(body["snippet"]["resourceId"]["videoId"])
+            return httpx.Response(200, json={"id": f"item-{len(inserted)}"})
+        if endpoint == "channels":
+            assert request.url.params["mine"] == "true"
+            return httpx.Response(200, json={"items": [{"id": channel_id}]})
+        if endpoint == "search":
+            assert request.url.params["q"] == "Python"
+            assert request.url.params["order"] == "relevance"
+            assert request.url.params["relevanceLanguage"] == "en"
+            return httpx.Response(
+                200,
+                json={"items": [{"id": {"videoId": identifier}} for identifier in [first, second, excluded]]},
+            )
+        if endpoint == "playlistItems":
+            assert request.url.params["playlistId"] == "PLfixture"
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {"snippet": {"position": position, "resourceId": {"videoId": identifier}}}
+                        for position, identifier in enumerate(inserted if verified else inserted[::-1])
+                    ]
+                },
+            )
+        assert endpoint == "videos"
+        ids = request.url.params["id"].split(",")
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "id": identifier,
+                        "snippet": {
+                            "title": f"Python lesson {identifier[-1]}",
+                            "channelId": channel_id,
+                            "channelTitle": "Fixture channel",
+                            "defaultAudioLanguage": "fr" if identifier == excluded else "en-US",
+                        },
+                        "contentDetails": {"duration": "PT4M"},
+                    }
+                    for identifier in reversed(ids)
+                ]
+            },
+        )
+
+    monkeypatch.setattr("youtube_mcp.providers.keyring.get_password", vault)
+    reader = Service(api(handler), store)
+    preview = reader.propose_playlist(
+        Constraints(topic="Python", total_seconds=900, max_video_seconds=300, language="en"),
+        "Python practice",
+    )
+    assert [video["id"] for video in preview["videos"]] == [first, second]
+    assert preview["videos"][0]["url"] == f"https://www.youtube.com/watch?v={first}"
+    assert preview["channel_id"] == channel_id
+    with pytest.raises(ValueError, match="trusted terminal"):
+        reader.create_playlist(preview["id"])
+    assert not writes and set(vault_reads) == {READ_CREDENTIALS, CHANNEL_BINDING}
+
+    monkeypatch.setattr(cli, "Store", lambda: store)
+    monkeypatch.setattr(cli, "LiveProvider", lambda _account, **kwargs: api(handler, **kwargs))
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(
+        sys, "argv", ["youtube-approve", "approve", preview["id"], "--account", "fixture-account"]
+    )
+    monkeypatch.setattr("builtins.input", lambda _prompt: "incorrect")
+    with pytest.raises(SystemExit):
+        cli.main()
+    assert not writes
+    monkeypatch.setattr("builtins.input", lambda _prompt: preview["hash"])
+    cli.main()
+    operation = reader.create_playlist(preview["id"])
+    assert operation["playlist_url"] == "https://www.youtube.com/playlist?list=PLfixture"
+    assert operation["status"] == ("complete" if verified else "needs_reconciliation")
+    assert inserted == [first, second] and vault_reads.count(WRITE_CREDENTIALS) == 1
+    assert operation["playlist_url"] in capsys.readouterr().out
+    cli.main()
+    assert len(writes) == 3
 
 
 def test_token_expiry_and_missing_scope(monkeypatch, api):
@@ -104,7 +221,7 @@ def test_token_expiry_and_missing_scope(monkeypatch, api):
 
     monkeypatch.setattr("youtube_mcp.providers.Credentials.from_authorized_user_info", lambda *a: ReadOnly())
     with pytest.raises(ProviderError, match="write authorization"):
-        api(lambda r: None).create("Demo")
+        api(lambda r: None, credential_service=WRITE_CREDENTIALS).create("Demo")
 
 
 def test_refresh_success_once_and_persist(monkeypatch, api):
@@ -207,7 +324,7 @@ def test_uploads_subscriptions_and_playlist_mapping(api):
     assert p.coverage.get()["playlist"]["pages"] == 1
     with pytest.raises(ProviderError, match="changed"):
         p.verify_identity("other")
-    p.insert("PLsynthetic01", "demo0000000")
+    api(handler, credential_service=WRITE_CREDENTIALS).insert("PLsynthetic01", "demo0000000")
     assert "playlistItems" in seen
 
 

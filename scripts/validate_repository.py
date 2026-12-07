@@ -15,7 +15,9 @@ for path in notes:
             errors.append(f"{path}: missing {key}")
     if "status: distilled" not in text:
         errors.append(f"{path}: not distilled")
-for path in list((ROOT / "skills").glob("*/SKILL.md")) + list((ROOT / "docs/adr").glob("*.md")):
+skill_root = ROOT / "skills"
+skills = sorted(skill_root.rglob("SKILL.md"))
+for path in skills + list((ROOT / "docs/adr").glob("*.md")):
     text = path.read_text(encoding="utf-8-sig")
     if "brain/resources/" not in text:
         errors.append(f"{path}: missing distilled brain citation")
@@ -32,14 +34,14 @@ for path in list((ROOT / "skills").glob("*/SKILL.md")) + list((ROOT / "docs/adr"
                 errors.append(f"{path}: name must match folder")
             if not isinstance(meta["description"], str) or not meta["description"].strip():
                 errors.append(f"{path}: description required")
-if {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")} != {
-    "video-to-playlist",
-    "local-check",
-    "brain-ingest",
-    "brain-refine",
-    "brain-query",
+if {p.relative_to(skill_root).as_posix() for p in skills} != {
+    "video-to-playlist/SKILL.md",
+    "local-check/SKILL.md",
+    "brain-ingest/SKILL.md",
+    "brain/brain-refine/SKILL.md",
+    "brain/brain-query/SKILL.md",
 }:
-    errors.append("Exactly the five required skills must be distributed")
+    errors.append("Exactly the five required skills must be distributed at their submission paths")
 note_names = {p.stem for p in (ROOT / "brain").rglob("*.md")}
 for directory in ["brain", "skills", "docs"]:
     for path in (ROOT / directory).rglob("*.md"):

@@ -11,6 +11,7 @@ flowchart LR
     M --> S[Application service]
     U --> A[Trusted approval CLI]
     A --> D[(SQLite proposal and operation ledger)]
+    A --> W[Live playlist writer]
     S --> D
     S --> Q[Quota reservation and attempt accounting]
     S --> P[Provider contract]
@@ -18,6 +19,8 @@ flowchart LR
     P --> L[Official YouTube adapter]
     L --> Y[YouTube Data API v3]
     L --> K[OS credential store]
+    W --> Y
+    W --> K
 ```
 
 The approval CLI and its state are a separate human trust boundary. An MCP tool cannot approve its own proposal. A host with unrestricted shell or database access could defeat local approval controls; deployment must keep those capabilities outside the model's allowed operations. Live derived features remain gated pending the documented provider-policy decision.
@@ -41,29 +44,36 @@ sequenceDiagram
         Quota-->>Service: Reject before provider I/O
         Service-->>Host: QUOTA_EXCEEDED
     else Budget available
-        Service->>Provider: Fetch eligible candidates
-        Service->>Service: Rank and enforce constraints
-        Service->>DB: Save account and mode bound proposal hash
+        Service->>Provider: Fetch candidates
+        Service->>Service: Apply constraints in provider relevance order for live search
+        Service->>DB: Save proposal hash bound to destination channel and mode
         Service-->>Host: Exact preview and expiry
         Host-->>User: Display preview
         User->>CLI: Review and explicitly approve
         CLI->>DB: Record exact hash approval
-        Host->>Service: create_playlist with proposal ID
-        Service->>DB: Check ownership, hash and approval
-        Service->>Quota: Reserve revalidation and writes
-        Service->>Provider: Revalidate approved metadata
-        Service->>DB: Claim operation before mutation
-        Service->>Provider: Create private playlist
-        loop Approved ordered videos
-            Service->>Provider: Insert item
-            Service->>DB: Persist known progress
+        alt Live proposal
+            CLI->>Service: Save reviewed proposal with terminal writer
+            Service->>Quota: Reserve revalidation and writes
+            Service->>Provider: Verify channel, metadata and write scope
+            Service->>DB: Claim operation before mutation
+            Service->>Provider: Create private playlist
+            loop Approved videos in order
+                Service->>Provider: Insert item
+                Service->>DB: Persist known progress
+            end
+            Service->>Provider: Check saved contents and order
+            Service-->>CLI: Complete or partial status and available URL
+            Host->>Service: get_operation_status with proposal ID
+        else Fixture proposal
+            Host->>Service: create_playlist with proposal ID
+            Service->>DB: Claim the approved operation and record fixture outcome
         end
-        Service-->>Host: Complete or partial state and URL
+        Service-->>Host: Recorded status and available link
         Host-->>User: Actual outcome
     end
 ```
 
-A changed or expired proposal requires a fresh preview. An ambiguous remote result is recorded for reconciliation; no blind replay or automatic deletion occurs. In the academic fixture mode, provider writes change only synthetic state.
+A changed or expired proposal requires a fresh preview. An ambiguous remote result is recorded for reconciliation. The live MCP server uses the read credential. The trusted terminal uses a separate write credential for the same channel. Fixture writes change only synthetic state.
 
 ## Logical entity relationship model
 
@@ -137,4 +147,4 @@ The source reasoning is recorded in [approval](../brain/resources/07-approval.md
 
 Current implementation evidence is in [completion matrix](completion_matrix.md), [actual SDK schemas](mcp_contract.json), [ADR 005](adr/005.md) and [defect regressions](defects.md). Unknown duration/publication metadata remains nullable. MCP tools wrap service results in versioned provenance/quota envelopes; diagnostics contain no payloads. Public metadata cache keys also include profile/mode to prevent private/public cache mixing. Library coverage records are request-local, with no persistent snapshots.
 
-Operation IDs can be supplied independently of proposal IDs. Atomic claim rechecks digest/expiry/rejection and consumes consent in the same SQLite transaction. Replayed known operations are returned before preview expiry validation. Upstream quota stops persist until the Pacific reset. Auth uses explicit PKCE and saves the actual authenticated channel binding to the OS vault; no live commit can run before a future reviewed release. Windows ACL/vault and model-tool isolation remain deployment obligations, not properties established by these diagrams.
+Operation IDs can be supplied independently for fixture operations; live operations use the proposal ID. Atomic claim rechecks digest, expiry, and rejection and consumes consent in the same SQLite transaction. Replayed known operations are returned before preview expiry validation. Upstream quota stops persist until the Pacific reset. Auth uses explicit PKCE and binds the authenticated channel in the OS vault. The live terminal verifies the bound channel before saving. Windows ACLs and isolation from unrestricted model tools are deployment obligations.

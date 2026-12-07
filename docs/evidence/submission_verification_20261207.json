@@ -1,0 +1,85 @@
+{
+  "stage": 3,
+  "project": "Mega Knight YouTube Video Intelligence MCP",
+  "validation_started_utc": "2026-12-07T17:34:34.326186+00:00",
+  "python": "3.12.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "automated_tests": {
+    "passed": 158,
+    "duration_seconds": 17.02,
+    "line_coverage_percent": 97.3,
+    "coverage_gate": "pass",
+    "provider": "Fixtures and HTTP mock transport with isolated databases."
+  },
+  "engineering_checks": {
+    "build": "pass",
+    "lint": "pass",
+    "format": "pass",
+    "tests": "pass",
+    "coverage": "pass",
+    "knowledge": "pass",
+    "secrets": "pass",
+    "benchmark": "pass",
+    "dependencies": "pass"
+  },
+  "skill_scenarios": [
+    {
+      "skill": "video-to-playlist",
+      "scenario": "success",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "rejection",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "missing_seed",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "infeasible",
+      "status": "pass"
+    },
+    {
+      "skill": "video-to-playlist",
+      "scenario": "partial",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-ingest",
+      "scenario": "untrusted source text",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-refine",
+      "scenario": "duplicate and stale inbox link",
+      "status": "pass"
+    },
+    {
+      "skill": "brain-query",
+      "scenario": "supported and unsupported questions",
+      "status": "pass"
+    },
+    {
+      "skill": "local-check",
+      "scenario": "broken setup missing build/test/config files",
+      "status": "pass"
+    },
+    {
+      "skill": "local-check",
+      "scenario": "healthy fixture setup",
+      "status": "pass"
+    }
+  ],
+  "live_read_observation": {
+    "operation": "propose_playlist over official Python SDK stdio with YouTube Data API",
+    "status": "pass",
+    "video_count": 3,
+    "youtube_watch_urls_returned": 3
+  },
+  "write_evidence": "Fixtures and mocked YouTube HTTP responses.",
+  "human_stage_sign_off": "pending"
+}

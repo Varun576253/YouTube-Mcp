@@ -1,5 +1,7 @@
 # Knowledge log
 
+- 2026-12-07 Codex (AI): added the [Stage 2 design review](projects/youtube-mcp/stage-2-design-review.md) and [Stage 3 testing review](projects/youtube-mcp/stage-3-testing-review.md), updated SK-04/SK-05 submission paths, and linked FR-5 and TQ evidence. Independent human sign-off remains pending.
+
 - 2026-11-09 Codex (AI): created root PROJECT_STATUS.md to maintain completed work, exact evidence references, remaining human/live-release tasks and the next-step order. Human/provider decisions remain pending; no approval or live mutation was performed.
 
 2026-11-08: Established twelve distilled notes for Stage 1 and recorded policy conflict. Append source, decision and affected traceability IDs for future changes; no historical team activity claimed.
